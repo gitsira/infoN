@@ -1,3 +1,2803 @@
+
+
+
+
+luke luk
+Pro
+
+Badminton Spielleitung
+
+
+
+Mã
+
+Xem trước
+
+Xuất
+
+
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Badminton" />
+  <meta name="theme-color" content="#0f172a" />
+  <link id="pwaManifestLink" rel="manifest" href="" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <title>Badminton Spielleitung</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN-TOKENS & BASISSTILE (100 % Offline, BWF / DBV Tablet-Optik)
+       ========================================================================== */
+    :root {
+      --bg-app: #e2e8f0;
+      --bg-header: #0f172a;
+      --bg-header-sub: #1e293b;
+      --bg-panel: #ffffff;
+      --bg-panel-muted: #f8fafc;
+      --border-subtle: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-inverse: #f8fafc;
+​
+      --bwf-green: #166534;
+      --bwf-green-light: #15803d;
+      --bwf-court-outer: #0d4a28;
+      --bwf-blue: #1d4ed8;
+      --bwf-red: #dc2626;
+      --bwf-amber: #d97706;
+​
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+​
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+​
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      font-size: 14px;
+      -webkit-user-select: none;
+      user-select: none;
+      overscroll-behavior-y: none;
+    }
+​
+    input, select {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+​
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      user-select: none;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+​
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+​
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+​
+    /* ==========================================================================
+       2. APP-STRUKTUR & KOPFLEISTE
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
+      max-width: 1440px;
+      margin: 0 auto;
+      background: var(--bg-app);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+​
+    .top-bar {
+      background: var(--bg-header);
+      color: var(--text-inverse);
+      padding: calc(8px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left));
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 2px solid #334155;
+    }
+​
+    .top-bar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+​
+    .pill-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-header-sub);
+      border: 1px solid #334155;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+    }
+​
+    .timer-display {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: #38bdf8;
+      min-width: 48px;
+      text-align: center;
+    }
+​
+    .btn-header {
+      background: #334155;
+      color: #f8fafc;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+​
+    .btn-header:hover:not(:disabled) {
+      background: #475569;
+    }
+​
+    .btn-header.btn-undo {
+      background: #b45309;
+    }
+    .btn-header.btn-undo:hover:not(:disabled) {
+      background: #92400e;
+    }
+​
+    .btn-shuttle {
+      background: #0284c7;
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+​
+    .btn-shuttle.minus {
+      background: #475569;
+    }
+​
+    .prev-games-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #cbd5e1;
+      background: #0f172a;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+​
+    /* --- SCHIEDSRICHTER-ANSAGELEISTE --- */
+    .call-bar {
+      background: var(--bg-header-sub);
+      color: #f8fafc;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #334155;
+      flex-wrap: wrap;
+    }
+​
+    .call-prompt-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 240px;
+    }
+​
+    .call-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+​
+    .call-text {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fde047;
+    }
+​
+    .btn-edit-serve {
+      background: #2563eb;
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+​
+    .btn-edit-serve:hover:not(:disabled) {
+      background: #1d4ed8;
+    }
+​
+    /* --- PAUSEN-BANNER (60s / 120s + 20s-Hinweis) --- */
+    .interval-banner {
+      display: none;
+      background: linear-gradient(90deg, #b45309, #d97706);
+      color: #fff;
+      padding: 8px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+​
+    .interval-banner.active {
+      display: flex;
+    }
+​
+    .interval-banner.warning-20 {
+      background: linear-gradient(90deg, #b91c1c, #dc2626);
+    }
+​
+    .interval-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+​
+    .interval-clock {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      background: rgba(15, 23, 42, 0.35);
+      padding: 2px 10px;
+      border-radius: var(--radius-sm);
+    }
+​
+    .interval-20-badge {
+      display: none;
+      background: #fef08a;
+      color: #7f1d1d;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+    }
+​
+    .interval-banner.warning-20 .interval-20-badge {
+      display: inline-block;
+    }
+​
+    .interval-actions {
+      display: flex;
+      gap: 8px;
+    }
+​
+    .btn-interval {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+​
+    .btn-interval.primary {
+      background: #0f172a;
+      border-color: #0f172a;
+    }
+​
+    /* ==========================================================================
+       3. HAUPTBEREICH (Links | Spielfeld | Rechts)
+       ========================================================================== */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.65fr 1fr;
+      gap: 10px;
+      padding: 10px 12px 8px;
+      align-items: stretch;
+    }
+​
+    .side-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+​
+    .side-panel.is-serving {
+      border: 2px solid var(--bwf-blue);
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.12);
+    }
+​
+    .team-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+​
+    .team-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+​
+    .country-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+​
+    .country-code {
+      background: #0f172a;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.05em;
+    }
+​
+    .serve-pill {
+      display: none;
+      background: var(--bwf-blue);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+    }
+​
+    .side-panel.is-serving .serve-pill {
+      display: inline-block;
+    }
+​
+    .player-names {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+​
+    .games-won-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--bg-panel-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 4px 9px;
+      flex-shrink: 0;
+    }
+​
+    .games-won-label {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+​
+    .games-won-val {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+​
+    .score-display-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 0;
+    }
+​
+    .score-number {
+      font-size: 76px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+​
+    .side-panel.is-serving .score-number {
+      color: var(--bwf-blue);
+    }
+​
+    .challenges-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+​
+    .challenge-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 1px solid #047857;
+    }
+​
+    .challenge-dot.used {
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+    }
+​
+    .btn-point {
+      width: 100%;
+      padding: 15px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bwf-green);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      box-shadow: 0 3px 0 #0f4c25;
+    }
+​
+    .btn-point:hover:not(:disabled) {
+      background: var(--bwf-green-light);
+    }
+​
+    .btn-point:active:not(:disabled) {
+      box-shadow: 0 1px 0 #0f4c25;
+      transform: translateY(2px);
+    }
+​
+    /* --- MITTELBEREICH: SPIELFELD --- */
+    .court-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+    }
+​
+    .court-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+​
+    .court-svg-wrap {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bwf-court-outer);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+    }
+​
+    .court-svg {
+      width: 100%;
+      height: auto;
+      max-height: 235px;
+      display: block;
+    }
+​
+    .court-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 8px;
+      gap: 8px;
+    }
+​
+    .next-game-btn {
+      display: none;
+      background: #2563eb;
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 13px;
+      width: 100%;
+    }
+​
+    .next-game-btn.visible {
+      display: block;
+    }
+​
+    /* ==========================================================================
+       4. SCHIEDSRICHTER-EREIGNISLEISTE
+       ========================================================================== */
+    .control-strip {
+      margin: 0 12px 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+​
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+​
+    .control-group-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      margin-right: 2px;
+    }
+​
+    .btn-ctrl {
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+    }
+​
+    .btn-ctrl:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+​
+    .btn-ctrl.cw { background: #ecfdf5; color: #065f46; border-color: #6ee7b7; }
+    .btn-ctrl.cl { background: #fef2f2; color: #991b1b; border-color: #fca5a5; }
+    .btn-ctrl.yellow-card { background: #fef9c3; color: #854d0e; border-color: #facc15; }
+    .btn-ctrl.red-card { background: #fee2e2; color: #991b1b; border-color: #ef4444; }
+    .btn-ctrl.black-card { background: #1e293b; color: #f8fafc; border-color: #0f172a; }
+    .btn-ctrl.let-btn { background: #eff6ff; color: #1e40af; border-color: #93c5fd; }
+​
+    /* ==========================================================================
+       5. DIGITALER SPIELBERICHTSBOGEN (Score Sheet)
+       ========================================================================== */
+    .sheet-panel {
+      margin: 0 12px 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+​
+    .sheet-header {
+      background: var(--bg-panel-muted);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+​
+    .sheet-tabs {
+      display: flex;
+      gap: 6px;
+    }
+​
+    .sheet-tab {
+      padding: 5px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+    }
+​
+    .sheet-tab.active {
+      background: #0f172a;
+      color: #fff;
+    }
+​
+    .sheet-scroll {
+      overflow-x: auto;
+      width: 100%;
+      background: #fff;
+    }
+​
+    .score-sheet-table {
+      border-collapse: collapse;
+      width: max-content;
+      min-width: 100%;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+​
+    .score-sheet-table td, .score-sheet-table th {
+      border: 1px solid #cbd5e1;
+      height: 27px;
+      min-width: 30px;
+      text-align: center;
+      padding: 0 4px;
+    }
+​
+    .score-sheet-table .row-label {
+      position: sticky;
+      left: 0;
+      background: #f8fafc;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      text-align: left;
+      padding: 0 10px;
+      min-width: 155px;
+      z-index: 2;
+      border-right: 2px solid #94a3b8;
+      white-space: nowrap;
+    }
+​
+    .score-sheet-table tr.team-divider td {
+      border-top: 2px solid #475569;
+    }
+​
+    .cell-serve { background: #dbeafe; color: #1e40af; font-weight: 800; }
+    .cell-recv { background: #f1f5f9; color: #475569; font-weight: 800; }
+    .cell-point { font-weight: 700; color: #0f172a; }
+    .cell-event-v { background: #fef08a; color: #854d0e; font-weight: 800; }
+    .cell-event-f { background: #fecaca; color: #991b1b; font-weight: 800; }
+    .cell-event-d { background: #0f172a; color: #ffffff; font-weight: 800; }
+    .cell-event-cw { background: #d1fae5; color: #065f46; font-weight: 800; }
+    .cell-event-cl { background: #fee2e2; color: #991b1b; font-weight: 800; }
+    .cell-event-misc { background: #e0e7ff; color: #3730a3; font-weight: 800; }
+    .cell-swap { background: #ffedd5; color: #9a3412; font-weight: 800; font-size: 11px; }
+​
+    /* ==========================================================================
+       6. MODALS & BENACHRICHTIGUNGEN (Toasts)
+       ========================================================================== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.68);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+​
+    .modal-backdrop.open {
+      display: flex;
+    }
+​
+    .modal-card {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 580px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+    }
+​
+    .modal-header {
+      background: var(--bg-header);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+​
+    .modal-header h2 {
+      font-size: 16px;
+      font-weight: 800;
+    }
+​
+    .modal-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+​
+    .modal-footer {
+      padding: 12px 18px;
+      background: var(--bg-panel-muted);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+​
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+​
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+​
+    .form-group label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+​
+    .form-group input, .form-group select {
+      padding: 8px 10px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: #fff;
+    }
+​
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+​
+    .mode-btn {
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border-subtle);
+      background: #f8fafc;
+      font-weight: 800;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+​
+    .mode-btn.active {
+      border-color: var(--bwf-blue);
+      background: #eff6ff;
+      color: var(--bwf-blue);
+    }
+​
+    .btn-primary {
+      background: var(--bwf-blue);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 13px;
+    }
+​
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text-primary);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 13px;
+    }
+​
+    .action-target-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+​
+    .target-btn {
+      padding: 14px 10px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-subtle);
+      background: #f8fafc;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+    }
+​
+    .target-btn:hover, .target-btn.selected {
+      border-color: var(--bwf-blue);
+      background: #eff6ff;
+      color: var(--bwf-blue);
+    }
+​
+    .box-section {
+      border: 1px solid #cbd5e1;
+      padding: 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+​
+    .box-section-title {
+      font-weight: 800;
+      font-size: 12px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+​
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+​
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      border-left: 4px solid #38bdf8;
+      animation: fadeSlide 0.2s ease;
+    }
+​
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+​
+    /* ==========================================================================
+       7. RESPONSIVE & DRUCKANSICHT
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr 1fr;
+        padding-left: max(12px, env(safe-area-inset-left));
+        padding-right: max(12px, env(safe-area-inset-right));
+      }
+      .court-panel {
+        grid-column: 1 / -1;
+        order: -1;
+      }
+      .score-number {
+        font-size: 58px;
+      }
+    }
+​
+    /* Optimierte Querformat-Ansicht für iPhone im PWA-Vollbildmodus */
+    @media (max-height: 500px) and (orientation: landscape) {
+      .main-grid {
+        grid-template-columns: 1fr 1.5fr 1fr;
+        gap: 8px;
+        padding: 6px max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left));
+      }
+      .court-panel {
+        grid-column: auto;
+        order: 0;
+      }
+      .score-number {
+        font-size: 46px;
+      }
+      .btn-point {
+        padding: 10px 8px;
+        font-size: 14px;
+      }
+      .court-svg {
+        max-height: 165px;
+      }
+    }
+​
+    @media (max-width: 600px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+​
+    .print-all-sheets {
+      display: none;
+    }
+​
+    @page {
+      size: landscape;
+      margin: 8mm;
+    }
+​
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body {
+        background: #fff;
+      }
+      .app-shell, .modal-backdrop, .toast-container {
+        display: none !important;
+      }
+      .print-all-sheets {
+        display: block !important;
+        width: 100%;
+        color: #0f172a;
+      }
+      .print-match-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 6px;
+        margin-bottom: 10px;
+      }
+      .print-match-title {
+        font-size: 16px;
+        font-weight: 800;
+      }
+      .print-match-meta {
+        font-size: 11px;
+        color: #334155;
+        text-align: right;
+        line-height: 1.4;
+      }
+      .print-set-block {
+        margin-bottom: 12px;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .print-set-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #f1f5f9;
+        border: 1px solid #94a3b8;
+        border-bottom: none;
+        padding: 4px 8px;
+        font-size: 12px;
+        font-weight: 800;
+      }
+      .print-all-sheets .score-sheet-table {
+        width: 100%;
+        min-width: 100%;
+        font-size: 9px;
+      }
+      .print-all-sheets .score-sheet-table td {
+        height: 21px;
+        min-width: 18px;
+        padding: 0 2px;
+      }
+      .print-all-sheets .score-sheet-table .row-label {
+        position: static;
+        min-width: 125px;
+        max-width: 150px;
+        padding: 0 6px;
+        font-size: 10px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toast-container" id="toastContainer"></div>
+​
+  <div class="app-shell">
+    <!-- ==================== 1. KOPFLEISTE ==================== -->
+    <header class="top-bar">
+      <div class="top-bar-group">
+        <div class="pill-stat">
+          <span id="gameIndicator">SATZ 1</span>
+          <span class="prev-games-badge" id="prevGamesDisplay" style="display:none;"></span>
+        </div>
+        <div class="pill-stat">
+          <span class="timer-display" id="matchTimer">00:00</span>
+          <button class="btn-header" id="btnTimerToggle" onclick="toggleMatchTimer()">Start</button>
+        </div>
+        <div class="pill-stat">
+          <span>Bälle: <strong id="shuttleCount">1</strong></span>
+          <button class="btn-shuttle minus" onclick="changeShuttle(-1)" title="Ball abziehen">-1</button>
+          <button class="btn-shuttle" onclick="changeShuttle(1)" title="Neuen Ball zählen">+1</button>
+        </div>
+      </div>
+​
+      <div class="top-bar-group">
+        <button class="btn-header btn-undo" id="btnUndo" onclick="undoLastAction()" disabled>↩ Rückgängig</button>
+        <button class="btn-header" onclick="openSetupModal()">⚙ Neues Spiel</button>
+        <button class="btn-header" id="btnInstallApp" onclick="openInstallModal()" style="background:#0369a1;">📲 Als App</button>
+        <button class="btn-header" onclick="exportScoreSheetJSON()">⬇ JSON exportieren</button>
+        <button class="btn-header" onclick="printAllScoreSheets()">🖨 Drucken</button>
+      </div>
+    </header>
+​
+    <!-- ==================== 2. SCHIEDSRICHTER-ANSAGELEISTE ==================== -->
+    <div class="call-bar">
+      <div class="call-prompt-wrap">
+        <span class="call-label">Ansage:</span>
+        <span class="call-text" id="umpireCallText">Null beide, bitte spielen!</span>
+      </div>
+      <button class="btn-edit-serve" id="btnEditServe" onclick="openSetServeModal(false)">
+        ✎ Aufschlag / Rückschlag ändern
+      </button>
+    </div>
+​
+    <!-- ==================== 3. PAUSEN-TIMER (60s / 120s) ==================== -->
+    <div class="interval-banner" id="intervalBanner">
+      <div class="interval-info">
+        <span id="intervalTitle">PAUSE (11 PUNKTE)</span>
+        <span class="interval-clock" id="intervalClock">01:00</span>
+        <span class="interval-20-badge" id="interval20Badge">20 SEKUNDEN!</span>
+      </div>
+      <div class="interval-actions">
+        <button class="btn-interval" id="btnIntervalPause" onclick="toggleIntervalPause()">Anhalten</button>
+        <button class="btn-interval" onclick="extendInterval(10)">+10 Sek.</button>
+        <button class="btn-interval primary" onclick="closeInterval()">Überspringen</button>
+      </div>
+    </div>
+​
+    <!-- ==================== 4. HAUPTBEREICH (LINKS | SPIELFELD | RECHTS) ==================== -->
+    <main class="main-grid">
+      <!-- LINKE SEITE -->
+      <section class="side-panel" id="leftPanel">
+        <div class="team-header">
+          <div class="team-meta">
+            <div class="country-row">
+              <span class="country-code" id="leftCode">GER</span>
+              <span class="serve-pill">AUFSCHLAG</span>
+            </div>
+            <div class="player-names" id="leftPlayers">M. LAMSFUSS / M. SEIDEL</div>
+          </div>
+          <div class="games-won-box">
+            <span class="games-won-label">Sätze</span>
+            <span class="games-won-val" id="leftGames">0</span>
+          </div>
+        </div>
+​
+        <div class="score-display-wrap">
+          <div class="score-number" id="leftScore">0</div>
+        </div>
+​
+        <div>
+          <div class="challenges-row">
+            <span>Challenges:</span>
+            <div id="leftChallenges" style="display:flex;gap:4px;"></div>
+          </div>
+          <button class="btn-point" id="btnLeftPoint" onclick="scorePoint('left')">+1 PUNKT LINKS</button>
+        </div>
+      </section>
+​
+      <!-- MITTE: VISUELLES SPIELFELD (SCHIEDSRICHTER-PERSPEKTIVE) -->
+      <section class="court-panel">
+        <div class="court-header">
+          <span id="courtLeftLabel">LINKE SEITE</span>
+          <span>SPIELFELD (SCHIEDSRICHTER-SICHT)</span>
+          <span id="courtRightLabel">RECHTE SEITE</span>
+        </div>
+​
+        <div class="court-svg-wrap">
+          <svg class="court-svg" viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg" id="courtSvg">
+            <!-- Spielfläche -->
+            <rect x="20" y="15" width="560" height="270" fill="#166534" stroke="#ffffff" stroke-width="3" />
+            <!-- Doppel-Seitenlinien -->
+            <line x1="20" y1="42" x2="580" y2="42" stroke="#ffffff" stroke-width="1.5" opacity="0.85" />
+            <line x1="20" y1="258" x2="580" y2="258" stroke="#ffffff" stroke-width="1.5" opacity="0.85" />
+            <!-- Hintere Doppel-Aufschlaglinien -->
+            <line x1="56" y1="15" x2="56" y2="285" stroke="#ffffff" stroke-width="1.5" opacity="0.85" />
+            <line x1="544" y1="15" x2="544" y2="285" stroke="#ffffff" stroke-width="1.5" opacity="0.85" />
+            <!-- Vordere Aufschlaglinien -->
+            <line x1="215" y1="15" x2="215" y2="285" stroke="#ffffff" stroke-width="2" />
+            <line x1="385" y1="15" x2="385" y2="285" stroke="#ffffff" stroke-width="2" />
+            <!-- Mittellinien -->
+            <line x1="20" y1="150" x2="215" y2="150" stroke="#ffffff" stroke-width="2" />
+            <line x1="385" y1="150" x2="580" y2="150" stroke="#ffffff" stroke-width="2" />
+            <!-- Netz -->
+            <line x1="300" y1="8" x2="300" y2="292" stroke="#f8fafc" stroke-width="4" stroke-dasharray="6,4" />
+​
+            <!-- Dezente Feldbeschriftungen (Gerade/Ungerade) -->
+            <text x="68" y="60" fill="rgba(255,255,255,0.48)" font-size="10" font-weight="700">L / UNGERADE</text>
+            <text x="68" y="248" fill="rgba(255,255,255,0.48)" font-size="10" font-weight="700">R / GERADE</text>
+            <text x="532" y="60" fill="rgba(255,255,255,0.48)" font-size="10" font-weight="700" text-anchor="end">R / GERADE</text>
+            <text x="532" y="248" fill="rgba(255,255,255,0.48)" font-size="10" font-weight="700" text-anchor="end">L / UNGERADE</text>
+​
+            <!-- Aufschlagpfeil -->
+            <defs>
+              <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                <polygon points="0 0, 8 3, 0 6" fill="#fde047" />
+              </marker>
+            </defs>
+            <line id="serveArrow" x1="140" y1="205" x2="460" y2="95" stroke="#fde047" stroke-width="3" stroke-dasharray="6,4" marker-end="url(#arrowhead)" opacity="0.92" />
+​
+            <!-- Dynamische Spieler-Ebene -->
+            <g id="courtPlayersLayer"></g>
+          </svg>
+        </div>
+​
+        <div class="court-footer-bar">
+          <button class="next-game-btn" id="btnNextGame" onclick="prepareNextGame()">Nächsten Satz starten →</button>
+        </div>
+      </section>
+​
+      <!-- RECHTE SEITE -->
+      <section class="side-panel" id="rightPanel">
+        <div class="team-header">
+          <div class="team-meta">
+            <div class="country-row">
+              <span class="country-code" id="rightCode">DEN</span>
+              <span class="serve-pill">AUFSCHLAG</span>
+            </div>
+            <div class="player-names" id="rightPlayers">K. ASTRUP / A. S. RASMUSSEN</div>
+          </div>
+          <div class="games-won-box">
+            <span class="games-won-label">Sätze</span>
+            <span class="games-won-val" id="rightGames">0</span>
+          </div>
+        </div>
+​
+        <div class="score-display-wrap">
+          <div class="score-number" id="rightScore">0</div>
+        </div>
+​
+        <div>
+          <div class="challenges-row">
+            <span>Challenges:</span>
+            <div id="rightChallenges" style="display:flex;gap:4px;"></div>
+          </div>
+          <button class="btn-point" id="btnRightPoint" onclick="scorePoint('right')">+1 PUNKT RECHTS</button>
+        </div>
+      </section>
+    </main>
+​
+    <!-- ==================== 5. EREIGNIS- & VORFALL-LEISTE ==================== -->
+    <section class="control-strip">
+      <div class="control-group">
+        <span class="control-group-label">Challenge:</span>
+        <button class="btn-ctrl cw" onclick="openEventModal('CW')">CW (Gewonnen)</button>
+        <button class="btn-ctrl cl" onclick="openEventModal('CL')">CL (Verloren)</button>
+      </div>
+​
+      <div class="control-group">
+        <span class="control-group-label">Vorfälle / Karten:</span>
+        <button class="btn-ctrl let-btn" onclick="triggerLet()">Wiederholung (Let)</button>
+        <button class="btn-ctrl yellow-card" onclick="openEventModal('V')">🟨 Verwarnung (V)</button>
+        <button class="btn-ctrl red-card" onclick="openEventModal('F')">🟥 Fehler (F)</button>
+        <button class="btn-ctrl black-card" onclick="openEventModal('D')">⬛ Disqualifikation (D)</button>
+        <button class="btn-ctrl" onclick="openEventModal('Verl.')">✚ Verletzung</button>
+      </div>
+​
+      <div class="control-group">
+        <button class="btn-ctrl" onclick="manualSwapEnds()">⇄ Seiten tauschen</button>
+      </div>
+    </section>
+​
+    <!-- ==================== 6. DIGITALER SPIELBERICHTSBOGEN ==================== -->
+    <section class="sheet-panel">
+      <div class="sheet-header">
+        <div class="sheet-tabs">
+          <button class="sheet-tab active" id="tabGame1" onclick="selectSheetTab(1)">Satz 1</button>
+          <button class="sheet-tab" id="tabGame2" onclick="selectSheetTab(2)">Satz 2</button>
+          <button class="sheet-tab" id="tabGame3" onclick="selectSheetTab(3)">Satz 3</button>
+        </div>
+        <span style="font-size:11px;font-weight:700;color:#64748b;">SPIELBERICHTSBOGEN</span>
+      </div>
+      <div class="sheet-scroll" id="sheetScrollContainer">
+        <table class="score-sheet-table" id="scoreSheetTable"></table>
+      </div>
+    </section>
+  </div>
+​
+  <!-- ==================== DRUCKANSICHT: ALLE SÄTZE (1, 2 & 3 IM QUERFORMAT) ==================== -->
+  <div class="print-all-sheets" id="printAllSheets"></div>
+​
+  <!-- ==================== MODAL 1: NEUES SPIEL (SETUP) ==================== -->
+  <div class="modal-backdrop" id="setupModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Neues Spiel einrichten (Best-of-3 bis 21 Punkte)</h2>
+        <button class="btn-header" onclick="closeSetupModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="mode-switch">
+          <button class="mode-btn active" id="modeDoublesBtn" onclick="setSetupMode('doubles')">Doppelspiel (2 gegen 2)</button>
+          <button class="mode-btn" id="modeSinglesBtn" onclick="setSetupMode('singles')">Einzelspiel (1 gegen 1)</button>
+        </div>
+​
+        <!-- Team A -->
+        <div class="box-section">
+          <div class="box-section-title" style="color:#1e40af;">Team A</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Kürzel (z. B. GER)</label>
+              <input type="text" id="setupCodeA" value="GER" maxlength="3" oninput="refreshSetupServerSelectors()" />
+            </div>
+            <div class="form-group">
+              <label>Spieler A1</label>
+              <input type="text" id="setupA1" value="M. LAMSFUSS" oninput="refreshSetupServerSelectors()" />
+            </div>
+          </div>
+          <div class="form-group doubles-only" style="margin-top:8px;">
+            <label>Spieler A2</label>
+            <input type="text" id="setupA2" value="M. SEIDEL" oninput="refreshSetupServerSelectors()" />
+          </div>
+        </div>
+​
+        <!-- Team B -->
+        <div class="box-section">
+          <div class="box-section-title" style="color:#991b1b;">Team B</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Kürzel (z. B. DEN)</label>
+              <input type="text" id="setupCodeB" value="DEN" maxlength="3" oninput="refreshSetupServerSelectors()" />
+            </div>
+            <div class="form-group">
+              <label>Spieler B1</label>
+              <input type="text" id="setupB1" value="K. ASTRUP" oninput="refreshSetupServerSelectors()" />
+            </div>
+          </div>
+          <div class="form-group doubles-only" style="margin-top:8px;">
+            <label>Spieler B2</label>
+            <input type="text" id="setupB2" value="A. S. RASMUSSEN" oninput="refreshSetupServerSelectors()" />
+          </div>
+        </div>
+​
+        <!-- Seitenwahl & Erster Aufschlag -->
+        <div class="box-section">
+          <div class="box-section-title" style="color:#0f172a;">Seitenwahl & Aufschlag für Satz 1</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Linke Spielfeldseite</label>
+              <select id="setupLeftTeam">
+                <option value="A">Team A spielt Links</option>
+                <option value="B">Team B spielt Links</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Aufschlagendes Team</label>
+              <select id="setupFirstServer" onchange="refreshSetupServerSelectors()">
+                <option value="A">Team A schlägt auf</option>
+                <option value="B">Team B schlägt auf</option>
+              </select>
+            </div>
+          </div>
+​
+          <div class="form-row doubles-only" style="margin-top:10px;">
+            <div class="form-group">
+              <label>Aufschläger (Gerades Feld)</label>
+              <select id="setupServerPlayer"></select>
+            </div>
+            <div class="form-group">
+              <label>Rückschläger (Gerades Feld)</label>
+              <select id="setupReceiverPlayer"></select>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeSetupModal()">Abbrechen</button>
+        <button class="btn-primary" onclick="applyMatchSetup()">Spiel starten</button>
+      </div>
+    </div>
+  </div>
+​
+  <!-- ==================== MODAL 2: AUFSCHLAG & RÜCKSCHLAG FÜR SATZ X FESTLEGEN ==================== -->
+  <div class="modal-backdrop" id="setServeModal">
+    <div class="modal-card" style="max-width:520px;">
+      <div class="modal-header">
+        <h2 id="setServeModalTitle">Aufschlag & Rückschlag für Satz 2 festlegen</h2>
+        <button class="btn-header" id="btnCloseSetServe" onclick="closeSetServeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="setServeModalHint" style="font-size:13px;color:#475569;line-height:1.4;"></p>
+​
+        <!-- Aufschlagendes Team wählen -->
+        <div class="box-section">
+          <div class="box-section-title">1. Aufschlagendes Team</div>
+          <div class="action-target-grid" id="modalServeTeamGrid"></div>
+        </div>
+​
+        <!-- Im Doppel: Aufschläger & Rückschläger wählen -->
+        <div class="box-section" id="modalDoublesServeBox">
+          <div class="box-section-title">2. Aufschläger wählen (Rechtes / Gerades Feld)</div>
+          <div class="action-target-grid" id="modalServerPlayerGrid"></div>
+        </div>
+​
+        <div class="box-section" id="modalDoublesRecvBox">
+          <div class="box-section-title">3. Rückschläger wählen (Rechtes / Gerades Feld)</div>
+          <div class="action-target-grid" id="modalReceiverPlayerGrid"></div>
+        </div>
+​
+        <!-- Option: Seiten tauschen -->
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;">
+          <span id="modalSidesSummary" style="font-size:12px;font-weight:700;color:#475569;"></span>
+          <button class="btn-ctrl" onclick="swapSidesInServeModal()">⇄ Seiten tauschen</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" style="width:100%;padding:12px;font-size:14px;" onclick="confirmSetServeSelection()">
+          Auswahl bestätigen & Satz freigeben
+        </button>
+      </div>
+    </div>
+  </div>
+​
+  <!-- ==================== MODAL 3: EREIGNIS / KARTE / CHALLENGE ==================== -->
+  <div class="modal-backdrop" id="eventModal">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="modal-header">
+        <h2 id="eventModalTitle">Seite / Spieler auswählen</h2>
+        <button class="btn-header" onclick="closeEventModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="eventModalDesc" style="font-size:13px;color:#475569;"></p>
+        <div class="action-target-grid" id="eventTargetGrid"></div>
+      </div>
+    </div>
+  </div>
+​
+  <!-- ==================== MODAL 4: PWA INSTALLATION (iPHONE / IPAD) ==================== -->
+  <div class="modal-backdrop" id="installModal">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-header">
+        <h2>Als iPhone / iPad App installieren</h2>
+        <button class="btn-header" onclick="closeInstallModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13px;color:#334155;line-height:1.5;">
+          Installiere diese Seite direkt auf deinem Home-Bildschirm für den Vollbildmodus ohne Adressleiste:
+        </p>
+        <div class="box-section" style="font-size:13px;line-height:1.6;color:#0f172a;">
+          <div><strong>1.</strong> Öffne diese Seite in <strong>Safari</strong>.</div>
+          <div><strong>2.</strong> Tippe unten auf das <strong>Teilen-Symbol (↑)</strong>.</div>
+          <div><strong>3.</strong> Wähle <strong>„Zum Home-Bildschirm“</strong> und tippe auf <strong>„Hinzufügen“</strong>.</div>
+        </div>
+        <button class="btn-primary" id="btnNativeInstall" style="display:none;width:100%;" onclick="triggerNativeInstall()">
+          Jetzt direkt installieren
+        </button>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeInstallModal()">Schließen</button>
+      </div>
+    </div>
+  </div>
+​
+  <!-- ==================== PWA-INITIALISIERUNG (ICON, MANIFEST & WAKE LOCK) ==================== -->
+  <script>
+    let deferredInstallPrompt = null;
+    let screenWakeLock = null;
+​
+    /**
+     * Erzeugt dynamisch ein hochauflösendes App-Icon (Canvas) für iOS & Android
+     * sowie das zugehörige Web-App-Manifest (Blob-URL) für den Vollbild-PWA-Modus.
+     */
+    function initPWA() {
+      try {
+        // 1. App-Icon per Canvas zeichnen (512x512)
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+​
+        // Hintergrund (Dunkelblau / Spielfeld-Optik)
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, 512, 512);
+​
+        // Grünes Spielfeld-Rechteck
+        ctx.fillStyle = '#166534';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 12;
+        ctx.beginPath();
+        ctx.roundRect(56, 96, 400, 320, 28);
+        ctx.fill();
+        ctx.stroke();
+​
+        // Netz-Linie in der Mitte
+        ctx.setLineDash([16, 12]);
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(256, 96);
+        ctx.lineTo(256, 416);
+        ctx.stroke();
+        ctx.setLineDash([]);
+​
+        // Stilisierter Federball (Shuttlecock)
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(256, 210, 32, 0, Math.PI * 2);
+        ctx.fill();
+​
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(232, 232);
+        ctx.lineTo(280, 232);
+        ctx.lineTo(312, 324);
+        ctx.lineTo(200, 324);
+        ctx.closePath();
+        ctx.fill();
+​
+        const iconUrl = canvas.toDataURL('image/png');
+        const appleIcon = document.getElementById('appleTouchIcon');
+        if (appleIcon) appleIcon.href = iconUrl;
+​
+        // 2. Web-App-Manifest dynamisch anhängen
+        const manifest = {
+          name: 'Badminton Spielleitung',
+          short_name: 'Badminton',
+          start_url: '.',
+          display: 'standalone',
+          orientation: 'any',
+          background_color: '#0f172a',
+          theme_color: '#0f172a',
+          icons: [
+            { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('pwaManifestLink');
+        if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+​
+        // 3. Install-Button ausblenden, falls bereits als installierte App geöffnet
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        const installBtn = document.getElementById('btnInstallApp');
+        if (isStandalone && installBtn) {
+          installBtn.style.display = 'none';
+        }
+      } catch (err) {
+        // Fallback: App läuft regulär weiter
+      }
+    }
+​
+    /**
+     * Hält das Display auf iPhone/iPad während des Spiels wach (Screen Wake Lock API).
+     */
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !screenWakeLock) {
+          screenWakeLock = await navigator.wakeLock.request('screen');
+          screenWakeLock.addEventListener('release', () => {
+            screenWakeLock = null;
+          });
+        }
+      } catch (err) {
+        // Nicht auf allen älteren Browsern unterstützt
+      }
+    }
+​
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        requestWakeLock();
+      }
+    });
+​
+    // Native Install-Prompt (Android / Chrome) abfangen
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btnNativeInstall');
+      if (btn) btn.style.display = 'block';
+    });
+​
+    function openInstallModal() {
+      document.getElementById('installModal').classList.add('open');
+    }
+​
+    function closeInstallModal() {
+      document.getElementById('installModal').classList.remove('open');
+    }
+​
+    async function triggerNativeInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      closeInstallModal();
+    }
+​
+    window.addEventListener('DOMContentLoaded', () => {
+      initPWA();
+      requestWakeLock();
+    });
+  </script>
+​
+  <!-- ==================== JAVASCRIPT: BWF / DBV LOGIK & UI ==================== -->
+  <script>
+    /* ========================================================================
+       1. ZUSTAND, VERLAUF (UNDO) & LOCALSTORAGE-PERSISTENZ
+       ======================================================================== */
+    const STORAGE_KEY = 'badminton_spielleitung_state_v1';
+​
+    let activeSheetTab = 1;
+    let setupMode = 'doubles';
+    let pendingEventType = null;
+​
+    // Stoppuhr Spielzeit
+    let matchSeconds = 0;
+    let matchTimerInterval = null;
+    let matchTimerRunning = false;
+​
+    // Pausen-Timer (60s / 120s)
+    let intervalRemaining = 0;
+    let intervalTimerId = null;
+    let intervalPaused = false;
+    let interval20Notified = false;
+​
+    // Temporärer Zustand für das Modal "Aufschlag & Rückschlag für Satz X"
+    let serveModalState = {
+      isNewGameTransition: false,
+      servingTeam: 'A',
+      serverIdx: 0,
+      receiverIdx: 0,
+      leftTeam: 'A'
+    };
+​
+    const historyStack = [];
+    let state = createDefaultState();
+​
+    /**
+     * Erzeugt den initialen Spielzustand für Einzel oder Doppel.
+     */
+    function createDefaultState(config = null) {
+      const mode = config ? config.mode : 'doubles';
+      const codeA = (config ? config.codeA : 'GER').toUpperCase() || 'TMA';
+      const codeB = (config ? config.codeB : 'DEN').toUpperCase() || 'TMB';
+      const playersA = mode === 'doubles'
+        ? [config ? config.a1 : 'M. LAMSFUSS', config ? config.a2 : 'M. SEIDEL']
+        : [config ? config.a1 : 'M. LAMSFUSS'];
+      const playersB = mode === 'doubles'
+        ? [config ? config.b1 : 'K. ASTRUP', config ? config.b2 : 'A. S. RASMUSSEN']
+        : [config ? config.b1 : 'K. ASTRUP'];
+​
+      const leftTeam = config ? config.leftTeam : 'A';
+      const rightTeam = leftTeam === 'A' ? 'B' : 'A';
+      const servingTeam = config ? config.servingTeam : 'A';
+      const serverIdx = (mode === 'doubles' && config && typeof config.serverIdx === 'number') ? config.serverIdx : 0;
+      const receiverIdx = (mode === 'doubles' && config && typeof config.receiverIdx === 'number') ? config.receiverIdx : 0;
+​
+      const posA = { even: 0, odd: 1 };
+      const posB = { even: 0, odd: 1 };
+      if (mode === 'doubles') {
+        if (servingTeam === 'A') {
+          posA.even = serverIdx;
+          posA.odd = serverIdx === 0 ? 1 : 0;
+          posB.even = receiverIdx;
+          posB.odd = receiverIdx === 0 ? 1 : 0;
+        } else {
+          posB.even = serverIdx;
+          posB.odd = serverIdx === 0 ? 1 : 0;
+          posA.even = receiverIdx;
+          posA.odd = receiverIdx === 0 ? 1 : 0;
+        }
+      }
+​
+      const initialSheetCol = buildInitialServeColumn(servingTeam, serverIdx, receiverIdx);
+​
+      return {
+        mode,
+        currentGame: 1,
+        shuttleCount: 1,
+        gameOver: false,
+        matchOver: false,
+        winner: null,
+        interval11Taken: false,
+        game3SwapTaken: false,
+        sides: { left: leftTeam, right: rightTeam },
+        servingTeam,
+        score: { A: 0, B: 0 },
+        positions: { A: posA, B: posB },
+        teams: {
+          A: { code: codeA, players: playersA, gamesWon: 0, challenges: 2 },
+          B: { code: codeB, players: playersB, gamesWon: 0, challenges: 2 }
+        },
+        gameScores: [],
+        sheets: {
+          1: { columns: [initialSheetCol] },
+          2: { columns: [] },
+          3: { columns: [] }
+        },
+        lastEvent: { type: 'start' }
+      };
+    }
+​
+    /**
+     * Erzeugt die Startspalte ("A" = Aufschlag, "R" = Rückschlag) für den Spielberichtsbogen.
+     */
+    function buildInitialServeColumn(servingTeam, serverIdx, receiverIdx) {
+      const recvTeam = servingTeam === 'A' ? 'B' : 'A';
+      const col = {};
+      col[`${servingTeam}${serverIdx}`] = { text: 'A', cls: 'cell-serve' };
+      col[`${recvTeam}${receiverIdx}`] = { text: 'R', cls: 'cell-recv' };
+      return col;
+    }
+​
+    /**
+     * Legt eine tiefe Kopie des aktuellen Zustands auf dem Undo-Stapel ab.
+     */
+    function pushHistory() {
+      try {
+        historyStack.push(JSON.parse(JSON.stringify(state)));
+        if (historyStack.length > 150) {
+          historyStack.shift();
+        }
+      } catch (err) {
+        console.error('Fehler beim Speichern des Verlaufs:', err);
+      }
+    }
+​
+    /**
+     * Macht die letzte gewertete Aktion rückgängig.
+     */
+    function undoLastAction() {
+      if (historyStack.length === 0) return;
+      state = historyStack.pop();
+      activeSheetTab = state.currentGame;
+      showToast('Letzte Aktion rückgängig gemacht.');
+      renderAll();
+    }
+​
+    /**
+     * Speichert den aktuellen Spielstand, Verlauf und die Spielzeit automatisch im Browser (localStorage).
+     */
+    function saveToStorage() {
+      try {
+        const payload = {
+          state,
+          historyStack: historyStack.slice(-40),
+          matchSeconds,
+          activeSheetTab
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        // Ignorieren, falls Speicher voll oder blockiert
+      }
+    }
+​
+    /**
+     * Lädt einen zuvor gespeicherten Spielstand aus dem localStorage.
+     */
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.state && parsed.state.teams && parsed.state.score) {
+          state = parsed.state;
+          matchSeconds = typeof parsed.matchSeconds === 'number' ? parsed.matchSeconds : 0;
+          activeSheetTab = parsed.activeSheetTab || state.currentGame || 1;
+          historyStack.length = 0;
+          if (Array.isArray(parsed.historyStack)) {
+            parsed.historyStack.forEach(item => historyStack.push(item));
+          }
+          return true;
+        }
+      } catch (err) {
+        // Ungültige Daten ignorieren
+      }
+      return false;
+    }
+​
+    function clearStorage() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {
+        // Ignorieren
+      }
+    }
+​
+    /* ========================================================================
+       2. BWF / DBV PUNKT- & AUFSCHLAGLOGIK
+       ======================================================================== */
+​
+    /**
+     * Ermittelt den aktuellen Aufschläger (serverIdx) und Rückschläger (receiverIdx)
+     * basierend auf dem Punktestand (gerade/ungerade) des aufschlagenden Teams.
+     */
+    function getServerAndReceiver(st) {
+      if (st.mode === 'singles') {
+        return { serverIdx: 0, receiverIdx: 0 };
+      }
+      const srvTeam = st.servingTeam;
+      const rcvTeam = srvTeam === 'A' ? 'B' : 'A';
+      const box = (st.score[srvTeam] % 2 === 0) ? 'even' : 'odd';
+      return {
+        serverIdx: st.positions[srvTeam][box],
+        receiverIdx: st.positions[rcvTeam][box]
+      };
+    }
+​
+    /**
+     * Vergibt einen Punkt an die gewählte Seite ('left' oder 'right') gemäß BWF-Regeln.
+     */
+    function scorePoint(side, isRedCardFault = false, faultInfo = null) {
+      if (state.gameOver || state.matchOver) return;
+​
+      if (!isRedCardFault) {
+        pushHistory();
+      }
+​
+      // Spieluhr beim ersten Punkt automatisch starten
+      if (!matchTimerRunning) {
+        toggleMatchTimer(true);
+      }
+​
+      const scoringTeam = state.sides[side];
+      const otherTeam = scoringTeam === 'A' ? 'B' : 'A';
+      const wasServing = (state.servingTeam === scoringTeam);
+​
+      let scorerRowIdx = 0;
+​
+      if (wasServing) {
+        // Aufschlagendes Team punktet: Aufschläger bleibt, im Doppel tauschen die Aufschläger die Seiten
+        const { serverIdx } = getServerAndReceiver(state);
+        scorerRowIdx = serverIdx;
+        state.score[scoringTeam] += 1;
+​
+        if (state.mode === 'doubles') {
+          const tmp = state.positions[scoringTeam].even;
+          state.positions[scoringTeam].even = state.positions[scoringTeam].odd;
+          state.positions[scoringTeam].odd = tmp;
+        }
+      } else {
+        // Aufschlagwechsel (Service Over): Positionen im Doppel bleiben unverändert
+        state.servingTeam = scoringTeam;
+        state.score[scoringTeam] += 1;
+        const { serverIdx } = getServerAndReceiver(state);
+        scorerRowIdx = serverIdx;
+      }
+​
+      // Eintrag im Spielberichtsbogen
+      const col = {};
+      if (isRedCardFault && faultInfo) {
+        col[`${faultInfo.team}${faultInfo.playerIdx}`] = { text: 'F', cls: 'cell-event-f' };
+      }
+      col[`${scoringTeam}${scorerRowIdx}`] = {
+        text: String(state.score[scoringTeam]),
+        cls: 'cell-point'
+      };
+      state.sheets[state.currentGame].columns.push(col);
+​
+      // Prüfen auf Satzgewinn (21 Punkte mit 2 Punkten Vorsprung oder 30 Punkte)
+      const sWin = state.score[scoringTeam];
+      const sLose = state.score[otherTeam];
+      const wonGame = (sWin >= 21 && (sWin - sLose >= 2)) || sWin === 30;
+​
+      if (wonGame) {
+        state.gameOver = true;
+        state.teams[scoringTeam].gamesWon += 1;
+        state.gameScores.push({ A: state.score.A, B: state.score.B });
+​
+        if (state.teams[scoringTeam].gamesWon >= 2) {
+          state.matchOver = true;
+          state.winner = scoringTeam;
+          state.lastEvent = { type: 'match_win', winner: scoringTeam };
+          if (matchTimerRunning) toggleMatchTimer(false);
+          closeInterval();
+          showToast(`Spiel, Satz und Sieg für ${state.teams[scoringTeam].code}!`);
+        } else {
+          state.lastEvent = { type: 'game_win', winner: scoringTeam };
+          startInterval(120, `SATZPAUSE NACH SATZ ${state.currentGame} (120 SEK.)`);
+          showToast(`Satz ${state.currentGame} gewonnen von ${state.teams[scoringTeam].code} (${state.score.A}:${state.score.B}).`);
+        }
+      } else if (!state.interval11Taken && (state.score.A === 11 || state.score.B === 11)) {
+        // 11-Punkte-Pause (und automatischer Seitenwechsel im 3. Satz)
+        state.interval11Taken = true;
+        if (state.currentGame === 3 && !state.game3SwapTaken) {
+          state.game3SwapTaken = true;
+          swapEndsInternal();
+          const swapCol = {
+            A0: { text: 'SW', cls: 'cell-swap' },
+            B0: { text: 'SW', cls: 'cell-swap' }
+          };
+          if (state.mode === 'doubles') {
+            swapCol.A1 = { text: 'SW', cls: 'cell-swap' };
+            swapCol.B1 = { text: 'SW', cls: 'cell-swap' };
+          }
+          state.sheets[state.currentGame].columns.push(swapCol);
+          state.lastEvent = { type: 'interval_swap', wasServiceOver: !wasServing };
+          startInterval(60, 'SEITENWECHSEL & PAUSE (11 PUNKTE)');
+          showToast('11 Punkte im 3. Satz: Automatischer Seitenwechsel & 60s Pause!');
+        } else {
+          state.lastEvent = { type: 'interval', wasServiceOver: !wasServing };
+          startInterval(60, 'PAUSE (11 PUNKTE)');
+        }
+      } else {
+        state.lastEvent = { type: wasServing ? 'point' : 'service_over' };
+      }
+​
+      renderAll();
+      scrollSheetToEnd();
+    }
+​
+    /**
+     * Bereitet Satz 2 oder 3 vor: Tauscht automatisch die Seiten und öffnet das
+     * Modal „Aufschlag & Rückschlag für Satz X festlegen“.
+     */
+    function prepareNextGame() {
+      if (!state.gameOver || state.matchOver || state.currentGame >= 3) return;
+      closeInterval();
+      openSetServeModal(true);
+    }
+​
+    /**
+     * Öffnet das Modal zur Auswahl von Aufschläger und Rückschläger (zu Beginn jedes Satzes
+     * oder bei 0:0 über die Schaltfläche in der Ansageleiste).
+     */
+    function openSetServeModal(isNewGameTransition) {
+      const nextGameNum = isNewGameTransition ? state.currentGame + 1 : state.currentGame;
+      const defaultServingTeam = isNewGameTransition
+        ? (state.lastEvent && state.lastEvent.winner ? state.lastEvent.winner : state.servingTeam)
+        : state.servingTeam;
+      const defaultLeftTeam = isNewGameTransition ? state.sides.right : state.sides.left;
+​
+      const currentSR = getServerAndReceiver(state);
+      serveModalState = {
+        isNewGameTransition,
+        servingTeam: defaultServingTeam,
+        serverIdx: isNewGameTransition ? 0 : currentSR.serverIdx,
+        receiverIdx: isNewGameTransition ? 0 : currentSR.receiverIdx,
+        leftTeam: defaultLeftTeam
+      };
+​
+      document.getElementById('setServeModalTitle').textContent =
+        `Aufschlag & Rückschlag für Satz ${nextGameNum} festlegen`;
+      document.getElementById('setServeModalHint').textContent = isNewGameTransition
+        ? `Die Seiten wurden für Satz ${nextGameNum} getauscht. Der Gewinner des vorherigen Satzes schlägt zuerst auf – im Doppel können Aufschläger und Rückschläger frei neu gewählt werden.`
+        : `Ändere das aufschlagende Team sowie Aufschläger und Rückschläger vor Beginn von Satz ${nextGameNum} (bei Stand 0:0).`;
+​
+      document.getElementById('btnCloseSetServe').style.display = isNewGameTransition ? 'none' : 'inline-flex';
+      renderServeModalUI();
+      document.getElementById('setServeModal').classList.add('open');
+    }
+​
+    function closeSetServeModal() {
+      document.getElementById('setServeModal').classList.remove('open');
+    }
+​
+    function renderServeModalUI() {
+      const teamGrid = document.getElementById('modalServeTeamGrid');
+      const srvTeam = serveModalState.servingTeam;
+      const rcvTeam = srvTeam === 'A' ? 'B' : 'A';
+​
+      teamGrid.innerHTML = ['A', 'B'].map(t => {
+        const tm = state.teams[t];
+        const selected = srvTeam === t ? 'selected' : '';
+        return `
+          <button class="target-btn ${selected}" onclick="selectServeModalTeam('${t}')">
+            <span>${tm.code}</span>
+            <span style="font-size:11px;font-weight:600;color:#475569;">${tm.players.join(' / ')}</span>
+          </button>
+        `;
+      }).join('');
+​
+      const doublesServeBox = document.getElementById('modalDoublesServeBox');
+      const doublesRecvBox = document.getElementById('modalDoublesRecvBox');
+​
+      if (state.mode === 'doubles') {
+        doublesServeBox.style.display = 'block';
+        doublesRecvBox.style.display = 'block';
+​
+        const srvGrid = document.getElementById('modalServerPlayerGrid');
+        srvGrid.innerHTML = state.teams[srvTeam].players.map((name, idx) => `
+          <button class="target-btn ${serveModalState.serverIdx === idx ? 'selected' : ''}" onclick="selectServeModalPlayer('server', ${idx})">
+            <span>${escapeHtml(name)}</span>
+            <span style="font-size:11px;color:#64748b;">Aufschläger (${state.teams[srvTeam].code})</span>
+          </button>
+        `).join('');
+​
+        const rcvGrid = document.getElementById('modalReceiverPlayerGrid');
+        rcvGrid.innerHTML = state.teams[rcvTeam].players.map((name, idx) => `
+          <button class="target-btn ${serveModalState.receiverIdx === idx ? 'selected' : ''}" onclick="selectServeModalPlayer('receiver', ${idx})">
+            <span>${escapeHtml(name)}</span>
+            <span style="font-size:11px;color:#64748b;">Rückschläger (${state.teams[rcvTeam].code})</span>
+          </button>
+        `).join('');
+      } else {
+        doublesServeBox.style.display = 'none';
+        doublesRecvBox.style.display = 'none';
+      }
+​
+      const rightTeam = serveModalState.leftTeam === 'A' ? 'B' : 'A';
+      document.getElementById('modalSidesSummary').textContent =
+        `Links: ${state.teams[serveModalState.leftTeam].code}  |  Rechts: ${state.teams[rightTeam].code}`;
+    }
+​
+    function selectServeModalTeam(team) {
+      serveModalState.servingTeam = team;
+      serveModalState.serverIdx = 0;
+      serveModalState.receiverIdx = 0;
+      renderServeModalUI();
+    }
+​
+    function selectServeModalPlayer(role, idx) {
+      if (role === 'server') {
+        serveModalState.serverIdx = idx;
+      } else {
+        serveModalState.receiverIdx = idx;
+      }
+      renderServeModalUI();
+    }
+​
+    function swapSidesInServeModal() {
+      serveModalState.leftTeam = serveModalState.leftTeam === 'A' ? 'B' : 'A';
+      renderServeModalUI();
+    }
+​
+    function confirmSetServeSelection() {
+      pushHistory();
+​
+      if (serveModalState.isNewGameTransition) {
+        state.currentGame += 1;
+        state.gameOver = false;
+        state.interval11Taken = false;
+        state.game3SwapTaken = false;
+        state.score = { A: 0, B: 0 };
+        state.teams.A.challenges = 2;
+        state.teams.B.challenges = 2;
+        activeSheetTab = state.currentGame;
+      }
+​
+      const srvTeam = serveModalState.servingTeam;
+      const rcvTeam = srvTeam === 'A' ? 'B' : 'A';
+      const leftTeam = serveModalState.leftTeam;
+      const rightTeam = leftTeam === 'A' ? 'B' : 'A';
+​
+      state.sides = { left: leftTeam, right: rightTeam };
+      state.servingTeam = srvTeam;
+​
+      if (state.mode === 'doubles') {
+        state.positions[srvTeam] = {
+          even: serveModalState.serverIdx,
+          odd: serveModalState.serverIdx === 0 ? 1 : 0
+        };
+        state.positions[rcvTeam] = {
+          even: serveModalState.receiverIdx,
+          odd: serveModalState.receiverIdx === 0 ? 1 : 0
+        };
+      } else {
+        state.positions.A = { even: 0, odd: 0 };
+        state.positions.B = { even: 0, odd: 0 };
+      }
+​
+      const initCol = buildInitialServeColumn(
+        srvTeam,
+        state.mode === 'doubles' ? serveModalState.serverIdx : 0,
+        state.mode === 'doubles' ? serveModalState.receiverIdx : 0
+      );
+      state.sheets[state.currentGame].columns = [initCol];
+      state.lastEvent = { type: 'start' };
+​
+      closeSetServeModal();
+      showToast(`Satz ${state.currentGame} bereit – ${state.teams[srvTeam].code} schlägt auf.`);
+      renderAll();
+    }
+​
+    /* ========================================================================
+       3. SEITENWECHSEL, BÄLLE, TIMER & PAUSEN-COUNTDOWN
+       ======================================================================== */
+​
+    function swapEndsInternal() {
+      const tmp = state.sides.left;
+      state.sides.left = state.sides.right;
+      state.sides.right = tmp;
+    }
+​
+    function manualSwapEnds() {
+      pushHistory();
+      swapEndsInternal();
+      showToast('Spielfeldseiten getauscht.');
+      renderAll();
+    }
+​
+    function changeShuttle(delta) {
+      const nextVal = Math.max(0, state.shuttleCount + delta);
+      if (nextVal === state.shuttleCount) return;
+      state.shuttleCount = nextVal;
+      renderTopBar();
+      saveToStorage();
+    }
+​
+    function toggleMatchTimer(forceState = null) {
+      const shouldRun = forceState !== null ? forceState : !matchTimerRunning;
+      if (shouldRun && !matchTimerRunning) {
+        matchTimerRunning = true;
+        matchTimerInterval = setInterval(() => {
+          matchSeconds += 1;
+          updateMatchTimerDisplay();
+          if (matchSeconds % 5 === 0) saveToStorage();
+        }, 1000);
+      } else if (!shouldRun && matchTimerRunning) {
+        matchTimerRunning = false;
+        clearInterval(matchTimerInterval);
+        matchTimerInterval = null;
+        saveToStorage();
+      }
+      document.getElementById('btnTimerToggle').textContent = matchTimerRunning ? 'Stopp' : 'Start';
+    }
+​
+    function updateMatchTimerDisplay() {
+      const mins = String(Math.floor(matchSeconds / 60)).padStart(2, '0');
+      const secs = String(matchSeconds % 60).padStart(2, '0');
+      document.getElementById('matchTimer').textContent = `${mins}:${secs}`;
+    }
+​
+    function startInterval(seconds, title) {
+      closeInterval();
+      intervalRemaining = seconds;
+      intervalPaused = false;
+      interval20Notified = false;
+​
+      const banner = document.getElementById('intervalBanner');
+      document.getElementById('intervalTitle').textContent = title;
+      document.getElementById('btnIntervalPause').textContent = 'Anhalten';
+      banner.classList.remove('warning-20');
+      banner.classList.add('active');
+      updateIntervalDisplay();
+​
+      intervalTimerId = setInterval(() => {
+        if (intervalPaused) return;
+        intervalRemaining -= 1;
+        updateIntervalDisplay();
+​
+        if (intervalRemaining <= 20 && intervalRemaining > 0 && !interval20Notified) {
+          interval20Notified = true;
+          banner.classList.add('warning-20');
+          showToast('20 Sekunden! Bitte wieder aufs Spielfeld.');
+        }
+​
+        if (intervalRemaining <= 0) {
+          clearInterval(intervalTimerId);
+          intervalTimerId = null;
+          showToast('Pause beendet! Bitte spielen.');
+        }
+      }, 1000);
+    }
+​
+    function updateIntervalDisplay() {
+      const safe = Math.max(0, intervalRemaining);
+      const mins = String(Math.floor(safe / 60)).padStart(2, '0');
+      const secs = String(safe % 60).padStart(2, '0');
+      document.getElementById('intervalClock').textContent = `${mins}:${secs}`;
+    }
+​
+    function toggleIntervalPause() {
+      if (!intervalTimerId) return;
+      intervalPaused = !intervalPaused;
+      document.getElementById('btnIntervalPause').textContent = intervalPaused ? 'Fortsetzen' : 'Anhalten';
+    }
+​
+    function extendInterval(secs) {
+      intervalRemaining += secs;
+      if (intervalRemaining > 20) {
+        interval20Notified = false;
+        document.getElementById('intervalBanner').classList.remove('warning-20');
+      }
+      updateIntervalDisplay();
+    }
+​
+    function closeInterval() {
+      if (intervalTimerId) {
+        clearInterval(intervalTimerId);
+        intervalTimerId = null;
+      }
+      intervalRemaining = 0;
+      intervalPaused = false;
+      const banner = document.getElementById('intervalBanner');
+      if (banner) {
+        banner.classList.remove('active', 'warning-20');
+      }
+    }
+​
+    /* ========================================================================
+       4. EREIGNISSE (CHALLENGE, KARTEN, LET, VERLETZUNG)
+       ======================================================================== */
+​
+    function triggerLet() {
+      if (state.gameOver || state.matchOver) return;
+      state.lastEvent = { type: 'let' };
+      showToast('Wiederholung (Let) – Ballwechsel wird wiederholt.');
+      renderCallBar();
+      saveToStorage();
+    }
+​
+    function openEventModal(eventType) {
+      if (state.matchOver) return;
+      pendingEventType = eventType;
+​
+      const titles = {
+        CW: 'Challenge Gewonnen (CW)',
+        CL: 'Challenge Verloren (CL)',
+        V: 'Gelbe Karte – Verwarnung (V)',
+        F: 'Rote Karte – Fehler (F)',
+        D: 'Schwarze Karte – Disqualifikation (D)',
+        'Verl.': 'Verletzung / Behandlung (Verl.)'
+      };
+​
+      const descs = {
+        CW: 'Welches Team hat die Challenge gewonnen? (Challenge bleibt erhalten)',
+        CL: 'Welches Team hat die Challenge verloren? (1 Challenge wird abgezogen)',
+        V: 'Für welchen Spieler wird eine Verwarnung (Gelbe Karte) eingetragen?',
+        F: 'Für welchen Spieler wird ein Fehler (Rote Karte) verhängt? Der Gegner erhält automatisch +1 Punkt.',
+        D: 'Für welchen Spieler wird eine Disqualifikation (Schwarze Karte) verhängt? Das Spiel endet sofort.',
+        'Verl.': 'Für welchen Spieler wird eine Verletzung / Behandlung protokolliert?'
+      };
+​
+      document.getElementById('eventModalTitle').textContent = titles[eventType] || 'Ereignis wählen';
+      document.getElementById('eventModalDesc').textContent = descs[eventType] || '';
+​
+      const grid = document.getElementById('eventTargetGrid');
+      const isTeamLevel = (eventType === 'CW' || eventType === 'CL');
+​
+      if (isTeamLevel) {
+        grid.innerHTML = ['left', 'right'].map(side => {
+          const team = state.sides[side];
+          const tm = state.teams[team];
+          const sideLabel = side === 'left' ? 'Links' : 'Rechts';
+          return `
+            <button class="target-btn" onclick="applyEvent('${team}', 0)">
+              <span>${tm.code} (${sideLabel})</span>
+              <span style="font-size:11px;color:#475569;">${escapeHtml(tm.players.join(' / '))}</span>
+              <span style="font-size:11px;color:#0284c7;">Verbleibend: ${tm.challenges}</span>
+            </button>
+          `;
+        }).join('');
+      } else {
+        const buttons = [];
+        ['left', 'right'].forEach(side => {
+          const team = state.sides[side];
+          const tm = state.teams[team];
+          const sideLabel = side === 'left' ? 'Links' : 'Rechts';
+          tm.players.forEach((playerName, pIdx) => {
+            buttons.push(`
+              <button class="target-btn" onclick="applyEvent('${team}', ${pIdx})">
+                <span>${escapeHtml(playerName)}</span>
+                <span style="font-size:11px;color:#475569;">${tm.code} (${sideLabel})</span>
+              </button>
+            `);
+          });
+        });
+        grid.innerHTML = buttons.join('');
+      }
+​
+      document.getElementById('eventModal').classList.add('open');
+    }
+​
+    function closeEventModal() {
+      pendingEventType = null;
+      document.getElementById('eventModal').classList.remove('open');
+    }
+​
+    function applyEvent(team, playerIdx) {
+      const ev = pendingEventType;
+      if (!ev) return;
+      closeEventModal();
+​
+      pushHistory();
+​
+      if (ev === 'CW' || ev === 'CL') {
+        if (ev === 'CL') {
+          state.teams[team].challenges = Math.max(0, state.teams[team].challenges - 1);
+        }
+        const col = {};
+        col[`${team}0`] = {
+          text: ev,
+          cls: ev === 'CW' ? 'cell-event-cw' : 'cell-event-cl'
+        };
+        state.sheets[state.currentGame].columns.push(col);
+        state.lastEvent = { type: ev, team };
+        showToast(`${state.teams[team].code}: Challenge ${ev === 'CW' ? 'gewonnen' : 'verloren'}.`);
+        renderAll();
+        scrollSheetToEnd();
+        return;
+      }
+​
+      if (ev === 'V' || ev === 'Verl.') {
+        const col = {};
+        col[`${team}${playerIdx}`] = {
+          text: ev,
+          cls: ev === 'V' ? 'cell-event-v' : 'cell-event-misc'
+        };
+        state.sheets[state.currentGame].columns.push(col);
+        state.lastEvent = { type: ev, team, playerIdx };
+        showToast(`${state.teams[team].players[playerIdx]}: ${ev === 'V' ? 'Verwarnung (Gelbe Karte)' : 'Verletzung dokumentiert'}.`);
+        renderAll();
+        scrollSheetToEnd();
+        return;
+      }
+​
+      if (ev === 'F') {
+        // Rote Karte: Automatischer Punkt für die gegnerische Seite
+        const opponentTeam = team === 'A' ? 'B' : 'A';
+        const opponentSide = state.sides.left === opponentTeam ? 'left' : 'right';
+        showToast(`Rote Karte (Fehler) für ${state.teams[team].players[playerIdx]} – Punkt für ${state.teams[opponentTeam].code}!`);
+        scorePoint(opponentSide, true, { team, playerIdx });
+        return;
+      }
+​
+      if (ev === 'D') {
+        const opponentTeam = team === 'A' ? 'B' : 'A';
+        const col = {};
+        col[`${team}${playerIdx}`] = { text: 'D', cls: 'cell-event-d' };
+        state.sheets[state.currentGame].columns.push(col);
+        state.gameOver = true;
+        state.matchOver = true;
+        state.winner = opponentTeam;
+        state.lastEvent = { type: 'disqualified', team, winner: opponentTeam };
+        if (matchTimerRunning) toggleMatchTimer(false);
+        closeInterval();
+        showToast(`Disqualifikation (Schwarze Karte) für ${state.teams[team].players[playerIdx]}! Sieg für ${state.teams[opponentTeam].code}.`);
+        renderAll();
+        scrollSheetToEnd();
+      }
+    }
+​
+    /* ========================================================================
+       5. SETUP-MODAL (NEUES SPIEL)
+       ======================================================================== */
+​
+    function openSetupModal() {
+      setSetupMode(state.mode);
+      document.getElementById('setupCodeA').value = state.teams.A.code;
+      document.getElementById('setupA1').value = state.teams.A.players[0] || '';
+      document.getElementById('setupA2').value = state.teams.A.players[1] || 'SPIELER A2';
+      document.getElementById('setupCodeB').value = state.teams.B.code;
+      document.getElementById('setupB1').value = state.teams.B.players[0] || '';
+      document.getElementById('setupB2').value = state.teams.B.players[1] || 'SPIELER B2';
+      document.getElementById('setupLeftTeam').value = state.sides.left;
+      document.getElementById('setupFirstServer').value = state.servingTeam;
+      refreshSetupServerSelectors();
+      document.getElementById('setupModal').classList.add('open');
+    }
+​
+    function closeSetupModal() {
+      document.getElementById('setupModal').classList.remove('open');
+    }
+​
+    function setSetupMode(mode) {
+      setupMode = mode;
+      document.getElementById('modeDoublesBtn').classList.toggle('active', mode === 'doubles');
+      document.getElementById('modeSinglesBtn').classList.toggle('active', mode === 'singles');
+      document.querySelectorAll('.doubles-only').forEach(el => {
+        el.style.display = mode === 'doubles' ? '' : 'none';
+      });
+      refreshSetupServerSelectors();
+    }
+​
+    function refreshSetupServerSelectors() {
+      const srvTeam = document.getElementById('setupFirstServer').value;
+      const a1 = document.getElementById('setupA1').value.trim() || 'Spieler A1';
+      const a2 = document.getElementById('setupA2').value.trim() || 'Spieler A2';
+      const b1 = document.getElementById('setupB1').value.trim() || 'Spieler B1';
+      const b2 = document.getElementById('setupB2').value.trim() || 'Spieler B2';
+​
+      const srvPlayers = srvTeam === 'A' ? [a1, a2] : [b1, b2];
+      const rcvPlayers = srvTeam === 'A' ? [b1, b2] : [a1, a2];
+​
+      const srvSel = document.getElementById('setupServerPlayer');
+      const rcvSel = document.getElementById('setupReceiverPlayer');
+      const prevSrv = srvSel.value || '0';
+      const prevRcv = rcvSel.value || '0';
+​
+      srvSel.innerHTML = srvPlayers.map((p, i) => `<option value="${i}">${escapeHtml(p)}</option>`).join('');
+      rcvSel.innerHTML = rcvPlayers.map((p, i) => `<option value="${i}">${escapeHtml(p)}</option>`).join('');
+​
+      srvSel.value = prevSrv === '1' ? '1' : '0';
+      rcvSel.value = prevRcv === '1' ? '1' : '0';
+    }
+​
+    function applyMatchSetup() {
+      const config = {
+        mode: setupMode,
+        codeA: document.getElementById('setupCodeA').value.trim() || 'GER',
+        a1: document.getElementById('setupA1').value.trim() || 'SPIELER A1',
+        a2: document.getElementById('setupA2').value.trim() || 'SPIELER A2',
+        codeB: document.getElementById('setupCodeB').value.trim() || 'DEN',
+        b1: document.getElementById('setupB1').value.trim() || 'SPIELER B1',
+        b2: document.getElementById('setupB2').value.trim() || 'SPIELER B2',
+        leftTeam: document.getElementById('setupLeftTeam').value,
+        servingTeam: document.getElementById('setupFirstServer').value,
+        serverIdx: parseInt(document.getElementById('setupServerPlayer').value, 10) || 0,
+        receiverIdx: parseInt(document.getElementById('setupReceiverPlayer').value, 10) || 0
+      };
+​
+      if (matchTimerRunning) toggleMatchTimer(false);
+      matchSeconds = 0;
+      updateMatchTimerDisplay();
+      closeInterval();
+      clearStorage();
+      historyStack.length = 0;
+      activeSheetTab = 1;
+      state = createDefaultState(config);
+      closeSetupModal();
+      showToast('Neues Spiel gestartet!');
+      renderAll();
+    }
+​
+    /* ========================================================================
+       6. RENDERING (UI, ANSAGELEISTE, SPIELFELD-SVG & SPIELBERICHTSBOGEN)
+       ======================================================================== */
+​
+    function renderAll() {
+      renderTopBar();
+      renderCallBar();
+      renderSidePanels();
+      renderCourtSVG();
+      renderScoreSheet();
+      saveToStorage();
+    }
+​
+    function renderTopBar() {
+      document.getElementById('gameIndicator').textContent = `SATZ ${state.currentGame}`;
+      document.getElementById('shuttleCount').textContent = String(state.shuttleCount);
+      document.getElementById('btnUndo').disabled = historyStack.length === 0;
+      updateMatchTimerDisplay();
+​
+      const prevBadge = document.getElementById('prevGamesDisplay');
+      if (state.gameScores.length > 0) {
+        prevBadge.style.display = 'inline-block';
+        prevBadge.textContent = state.gameScores.map(g => `${g.A}:${g.B}`).join(' | ');
+      } else {
+        prevBadge.style.display = 'none';
+      }
+    }
+​
+    function renderCallBar() {
+      const srvTeam = state.servingTeam;
+      const rcvTeam = srvTeam === 'A' ? 'B' : 'A';
+      const sSrv = state.score[srvTeam];
+      const sRcv = state.score[rcvTeam];
+      const ev = state.lastEvent || { type: 'start' };
+​
+      let callText = '';
+​
+      if (state.matchOver && state.winner) {
+        const wCode = state.teams[state.winner].code;
+        if (ev.type === 'disqualified') {
+          callText = `Disqualifikation! Spielgewinn für ${wCode}.`;
+        } else {
+          const scoresStr = state.gameScores.map(g => `${g.A}:${g.B}`).join(', ');
+          callText = `Spiel, Satz und Sieg für ${wCode}! (${scoresStr})`;
+        }
+      } else if (state.gameOver) {
+        const wCode = state.teams[ev.winner || srvTeam].code;
+        callText = `Satz ${state.currentGame} für ${wCode} (${state.score.A} zu ${state.score.B}). Pause 120 Sekunden.`;
+      } else if (ev.type === 'let') {
+        callText = `Wiederholung! ${formatCallScore(sSrv, sRcv)}`;
+      } else if (sSrv === 0 && sRcv === 0) {
+        callText = 'Null beide, bitte spielen!';
+      } else {
+        const prefix = ev.type === 'service_over' || ev.wasServiceOver ? 'Aufschlagwechsel! ' : '';
+        const scorePart = formatCallScore(sSrv, sRcv);
+        const pointAlert = getPointAlertText(srvTeam, rcvTeam, sSrv, sRcv);
+        const intervalPart = ev.type === 'interval_swap'
+          ? ' – Seitenwechsel! Pause 60 Sekunden.'
+          : (ev.type === 'interval' ? ' – Pause 60 Sekunden.' : '');
+        callText = `${prefix}${scorePart}${pointAlert ? ' – ' + pointAlert : ''}${intervalPart}`;
+      }
+​
+      document.getElementById('umpireCallText').textContent = callText;
+​
+      // "Aufschlag / Rückschlag ändern" nur bei 0:0 eines laufenden Satzes aktiv
+      const canEditServe = !state.gameOver && !state.matchOver && state.score.A === 0 && state.score.B === 0;
+      const btnEdit = document.getElementById('btnEditServe');
+      btnEdit.disabled = !canEditServe;
+      btnEdit.style.display = canEditServe ? 'inline-block' : 'none';
+    }
+​
+    function formatCallScore(sSrv, sRcv) {
+      if (sSrv === sRcv) {
+        return `${sSrv} beide`;
+      }
+      return `${sSrv} zu ${sRcv}`;
+    }
+​
+    function getPointAlertText(srvTeam, rcvTeam, sSrv, sRcv) {
+      const srvHasGamePoint = (sSrv >= 20 && sSrv > sRcv) || (sSrv === 29 && sRcv === 29);
+      const rcvHasGamePoint = (sRcv >= 20 && sRcv > sSrv) || (sSrv === 29 && sRcv === 29);
+      if (srvHasGamePoint && state.teams[srvTeam].gamesWon === 1) return 'Matchball!';
+      if (srvHasGamePoint) return 'Satzball!';
+      if (rcvHasGamePoint && state.teams[rcvTeam].gamesWon === 1) return 'Matchball gegen Aufschläger!';
+      if (rcvHasGamePoint) return 'Satzball gegen Aufschläger!';
+      return '';
+    }
+​
+    function renderSidePanels() {
+      ['left', 'right'].forEach(side => {
+        const teamKey = state.sides[side];
+        const team = state.teams[teamKey];
+        const isServing = state.servingTeam === teamKey && !state.matchOver;
+​
+        const panel = document.getElementById(`${side}Panel`);
+        panel.classList.toggle('is-serving', isServing);
+​
+        document.getElementById(`${side}Code`).textContent = team.code;
+        document.getElementById(`${side}Players`).textContent = team.players.join(' / ');
+        document.getElementById(`${side}Games`).textContent = String(team.gamesWon);
+        document.getElementById(`${side}Score`).textContent = String(state.score[teamKey]);
+​
+        const challWrap = document.getElementById(`${side}Challenges`);
+        challWrap.innerHTML = [0, 1].map(i =>
+          `<span class="challenge-dot ${i < team.challenges ? '' : 'used'}"></span>`
+        ).join('');
+​
+        const btnPoint = document.getElementById(side === 'left' ? 'btnLeftPoint' : 'btnRightPoint');
+        btnPoint.disabled = state.gameOver || state.matchOver;
+      });
+​
+      document.getElementById('courtLeftLabel').textContent = `LINKS: ${state.teams[state.sides.left].code}`;
+      document.getElementById('courtRightLabel').textContent = `RECHTS: ${state.teams[state.sides.right].code}`;
+​
+      const nextBtn = document.getElementById('btnNextGame');
+      if (state.gameOver && !state.matchOver && state.currentGame < 3) {
+        nextBtn.textContent = `Satz ${state.currentGame + 1} starten (Aufschlag festlegen) →`;
+        nextBtn.classList.add('visible');
+      } else {
+        nextBtn.classList.remove('visible');
+      }
+    }
+​
+    /**
+     * Zeichnet die Spielerpositionen, Aufschlag-/Rückschlag-Abzeichen (A / R) und den
+     * diagonalen Aufschlagpfeil auf dem SVG-Spielfeld aus Schiedsrichter-Perspektive.
+     */
+    function renderCourtSVG() {
+      const layer = document.getElementById('courtPlayersLayer');
+      const arrow = document.getElementById('serveArrow');
+      layer.innerHTML = '';
+​
+      const srvTeam = state.servingTeam;
+      const srvIsEven = (state.score[srvTeam] % 2 === 0);
+      const { serverIdx, receiverIdx } = getServerAndReceiver(state);
+​
+      // Koordinaten aus Schiedsrichtersicht (unten):
+      // Links:  R/Gerade = unten (y=205), L/Ungerade = oben (y=95)
+      // Rechts: R/Gerade = oben  (y=95),  L/Ungerade = unten (y=205)
+      const coords = {
+        left: { even: { x: 135, y: 205 }, odd: { x: 135, y: 95 } },
+        right: { even: { x: 465, y: 95 }, odd: { x: 465, y: 205 } }
+      };
+​
+      const srvSide = state.sides.left === srvTeam ? 'left' : 'right';
+      const rcvSide = srvSide === 'left' ? 'right' : 'left';
+      const boxKey = srvIsEven ? 'even' : 'odd';
+​
+      const fromPt = coords[srvSide][boxKey];
+      const toPt = coords[rcvSide][boxKey];
+​
+      if (state.matchOver || state.gameOver) {
+        arrow.setAttribute('opacity', '0');
+      } else {
+        arrow.setAttribute('opacity', '0.92');
+        arrow.setAttribute('x1', String(fromPt.x));
+        arrow.setAttribute('y1', String(fromPt.y));
+        arrow.setAttribute('x2', String(toPt.x));
+        arrow.setAttribute('y2', String(toPt.y));
+      }
+​
+      ['left', 'right'].forEach(side => {
+        const teamKey = state.sides[side];
+        const team = state.teams[teamKey];
+        const isTeamServing = (teamKey === srvTeam);
+​
+        if (state.mode === 'singles') {
+          const pt = coords[side][boxKey];
+          const badge = isTeamServing ? 'A' : 'R';
+          layer.appendChild(createPlayerSVGGroup(pt.x, pt.y, team.players[0], badge, isTeamServing));
+        } else {
+          ['even', 'odd'].forEach(box => {
+            const pIdx = state.positions[teamKey][box];
+            const pt = coords[side][box];
+            let badge = '';
+            if (isTeamServing && pIdx === serverIdx && box === boxKey) badge = 'A';
+            if (!isTeamServing && pIdx === receiverIdx && box === boxKey) badge = 'R';
+            layer.appendChild(createPlayerSVGGroup(pt.x, pt.y, team.players[pIdx], badge, badge === 'A'));
+          });
+        }
+      });
+    }
+​
+    function createPlayerSVGGroup(x, y, name, badge, highlightServer) {
+      const ns = 'http://www.w3.org/2000/svg';
+      const g = document.createElementNS(ns, 'g');
+​
+      const rect = document.createElementNS(ns, 'rect');
+      rect.setAttribute('x', String(x - 68));
+      rect.setAttribute('y', String(y - 20));
+      rect.setAttribute('width', '136');
+      rect.setAttribute('height', '40');
+      rect.setAttribute('rx', '8');
+      rect.setAttribute('fill', highlightServer ? '#1d4ed8' : '#0f172a');
+      rect.setAttribute('fill-opacity', '0.92');
+      rect.setAttribute('stroke', badge === 'A' ? '#fde047' : (badge === 'R' ? '#38bdf8' : '#94a3b8'));
+      rect.setAttribute('stroke-width', badge ? '2.5' : '1.5');
+      g.appendChild(rect);
+​
+      const label = document.createElementNS(ns, 'text');
+      label.setAttribute('x', String(badge ? x - 10 : x));
+      label.setAttribute('y', String(y + 4));
+      label.setAttribute('fill', '#ffffff');
+      label.setAttribute('font-size', '11');
+      label.setAttribute('font-weight', '700');
+      label.setAttribute('text-anchor', 'middle');
+      const shortName = name.length > 15 ? name.slice(0, 14) + '…' : name;
+      label.textContent = shortName;
+      g.appendChild(label);
+​
+      if (badge) {
+        const c = document.createElementNS(ns, 'circle');
+        c.setAttribute('cx', String(x + 52));
+        c.setAttribute('cy', String(y));
+        c.setAttribute('r', '11');
+        c.setAttribute('fill', badge === 'A' ? '#fde047' : '#38bdf8');
+        g.appendChild(c);
+​
+        const bt = document.createElementNS(ns, 'text');
+        bt.setAttribute('x', String(x + 52));
+        bt.setAttribute('y', String(y + 4));
+        bt.setAttribute('fill', '#0f172a');
+        bt.setAttribute('font-size', '11');
+        bt.setAttribute('font-weight', '900');
+        bt.setAttribute('text-anchor', 'middle');
+        bt.textContent = badge;
+        g.appendChild(bt);
+      }
+​
+      return g;
+    }
+​
+    function selectSheetTab(gameNum) {
+      activeSheetTab = gameNum;
+      renderScoreSheet();
+      saveToStorage();
+    }
+​
+    /**
+     * Erzeugt das Tabellen-HTML für einen bestimmten Satz (wird sowohl für die Live-Ansicht
+     * als auch für den Querformat-Gesamtdruck aller 3 Sätze verwendet).
+     */
+    function buildScoreSheetTableHTML(gameNum, minColumns = 24) {
+      const sheet = state.sheets[gameNum] || { columns: [] };
+      const cols = sheet.columns || [];
+      const totalCols = Math.max(minColumns, cols.length + 1);
+​
+      const rows = [];
+      state.teams.A.players.forEach((p, idx) => {
+        rows.push({ key: `A${idx}`, label: `${state.teams.A.code} – ${p}`, divider: false });
+      });
+      state.teams.B.players.forEach((p, idx) => {
+        rows.push({ key: `B${idx}`, label: `${state.teams.B.code} – ${p}`, divider: idx === 0 });
+      });
+​
+      let html = '<tbody>';
+      rows.forEach(row => {
+        html += `<tr class="${row.divider ? 'team-divider' : ''}">`;
+        html += `<td class="row-label">${escapeHtml(row.label)}</td>`;
+        for (let i = 0; i < totalCols; i++) {
+          const cell = cols[i] && cols[i][row.key];
+          if (cell) {
+            html += `<td class="${cell.cls || ''}">${escapeHtml(cell.text)}</td>`;
+          } else {
+            html += '<td></td>';
+          }
+        }
+        html += '</tr>';
+      });
+      html += '</tbody>';
+      return html;
+    }
+​
+    function renderScoreSheet() {
+      [1, 2, 3].forEach(num => {
+        const tab = document.getElementById(`tabGame${num}`);
+        tab.classList.toggle('active', activeSheetTab === num);
+      });
+​
+      document.getElementById('scoreSheetTable').innerHTML = buildScoreSheetTableHTML(activeSheetTab, 24);
+    }
+​
+    /**
+     * Baut die vollständige Druckansicht für Satz 1, Satz 2 und Satz 3 im Querformat auf.
+     */
+    function renderPrintAllSheets() {
+      const container = document.getElementById('printAllSheets');
+      if (!container) return;
+​
+      const mins = String(Math.floor(matchSeconds / 60)).padStart(2, '0');
+      const secs = String(matchSeconds % 60).padStart(2, '0');
+      const modeLabel = state.mode === 'doubles' ? 'Doppel' : 'Einzel';
+      const dateStr = new Date().toLocaleDateString('de-DE');
+​
+      const teamALabel = `${state.teams.A.code} (${state.teams.A.players.join(' / ')})`;
+      const teamBLabel = `${state.teams.B.code} (${state.teams.B.players.join(' / ')})`;
+​
+      let html = `
+        <div class="print-match-header">
+          <div>
+            <div class="print-match-title">Spielberichtsbogen – ${escapeHtml(modeLabel)}</div>
+            <div style="font-size:12px;margin-top:2px;">
+              <strong>${escapeHtml(teamALabel)}</strong> vs. <strong>${escapeHtml(teamBLabel)}</strong>
+            </div>
+          </div>
+          <div class="print-match-meta">
+            <div>Datum: ${escapeHtml(dateStr)} | Spielzeit: ${mins}:${secs} | Bälle: ${state.shuttleCount}</div>
+            <div>Satzstand: ${state.teams.A.code} ${state.teams.A.gamesWon} : ${state.teams.B.gamesWon} ${state.teams.B.code}</div>
+          </div>
+        </div>
+      `;
+​
+      [1, 2, 3].forEach(gameNum => {
+        let scoreBadge = 'Nicht gespielt';
+        if (state.gameScores[gameNum - 1]) {
+          const gs = state.gameScores[gameNum - 1];
+          scoreBadge = `Endstand: ${gs.A} : ${gs.B}`;
+        } else if (gameNum === state.currentGame) {
+          scoreBadge = state.gameOver
+            ? `Endstand: ${state.score.A} : ${state.score.B}`
+            : `Aktueller Stand: ${state.score.A} : ${state.score.B}`;
+        }
+​
+        html += `
+          <div class="print-set-block">
+            <div class="print-set-header">
+              <span>SATZ ${gameNum}</span>
+              <span>${escapeHtml(scoreBadge)}</span>
+            </div>
+            <table class="score-sheet-table">
+              ${buildScoreSheetTableHTML(gameNum, 30)}
+            </table>
+          </div>
+        `;
+      });
+​
+      container.innerHTML = html;
+    }
+​
+    function printAllScoreSheets() {
+      renderPrintAllSheets();
+      window.print();
+    }
+​
+    window.addEventListener('beforeprint', renderPrintAllSheets);
+​
+    function scrollSheetToEnd() {
+      const container = document.getElementById('sheetScrollContainer');
+      if (container) {
+        container.scrollLeft = container.scrollWidth;
+      }
+    }
+​
+    /* ========================================================================
+       7. EXPORT (JSON), TOASTS, HILFSFUNKTIONEN & START-INITIALISIERUNG
+       ======================================================================== */
+​
+    /**
+     * Exportiert das gesamte Spiel inkl. aller 3 Spielberichtsbögen als JSON-Datei.
+     */
+    function exportScoreSheetJSON() {
+      try {
+        const exportData = {
+          exportedAt: new Date().toISOString(),
+          matchDurationSeconds: matchSeconds,
+          ...state
+        };
+        const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const datePart = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `badminton_spielbericht_${state.teams.A.code}_vs_${state.teams.B.code}_${datePart}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Spielbericht als JSON exportiert.');
+      } catch (err) {
+        console.error('JSON-Export fehlgeschlagen:', err);
+        showToast('Fehler beim JSON-Export.');
+      }
+    }
+​
+    /**
+     * Zeigt eine kurze Statusmeldung (Toast) am oberen Bildschirmrand an.
+     */
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+​
+    /**
+     * Escapet HTML-Sonderzeichen für sicheres Rendering von Spielernamen.
+     */
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+​
+    // Initialisierung beim Laden der Seite
+    (function initApp() {
+      const restored = loadFromStorage();
+      renderAll();
+      if (restored) {
+        showToast('Gespeicherter Spielstand wiederhergestellt.');
+      }
+    })();
+  </script>
+</body>
+</html>
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -2702,4 +5502,80 @@
     window.addEventListener('beforeprint', renderPrintAllSheets);
 
     function scrollSheetToEnd() {
-// ... existing code ... -->
+      const container = document.getElementById('sheetScrollContainer');
+      if (container) {
+        container.scrollLeft = container.scrollWidth;
+      }
+    }
+
+    /* ========================================================================
+       7. EXPORT (JSON), TOASTS, HILFSFUNKTIONEN & START-INITIALISIERUNG
+       ======================================================================== */
+
+    /**
+     * Exportiert das gesamte Spiel inkl. aller 3 Spielberichtsbögen als JSON-Datei.
+     */
+    function exportScoreSheetJSON() {
+      try {
+        const exportData = {
+          exportedAt: new Date().toISOString(),
+          matchDurationSeconds: matchSeconds,
+          ...state
+        };
+        const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const datePart = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `badminton_spielbericht_${state.teams.A.code}_vs_${state.teams.B.code}_${datePart}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Spielbericht als JSON exportiert.');
+      } catch (err) {
+        console.error('JSON-Export fehlgeschlagen:', err);
+        showToast('Fehler beim JSON-Export.');
+      }
+    }
+
+    /**
+     * Zeigt eine kurze Statusmeldung (Toast) am oberen Bildschirmrand an.
+     */
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    /**
+     * Escapet HTML-Sonderzeichen für sicheres Rendering von Spielernamen.
+     */
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Initialisierung beim Laden der Seite
+    (function initApp() {
+      const restored = loadFromStorage();
+      renderAll();
+      if (restored) {
+        showToast('Gespeicherter Spielstand wiederhergestellt.');
+      }
+    })();
+  </script>
+</body>
+</html>
