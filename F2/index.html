@@ -1,0 +1,2748 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#070b14">
+  <title>Badminton Freizeit · Schnellspiel v1.0</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & BASE STYLES
+       ========================================================================= */
+    :root {
+      --bg-base: #070b14;
+      --bg-surface: #131c31;
+      --bg-surface-hover: #1e293b;
+      --border-soft: rgba(148, 163, 184, 0.22);
+      --border-strong: rgba(148, 163, 184, 0.45);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --team-a-main: #2563eb;
+      --team-a-glow: rgba(37, 99, 235, 0.36);
+      --team-a-border: rgba(96, 165, 250, 0.72);
+      --team-b-main: #ea580c;
+      --team-b-glow: rgba(234, 88, 12, 0.36);
+      --team-b-border: rgba(251, 146, 60, 0.72);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 22px;
+      --shadow-card: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .text-input, .text-area, .select-input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .text-input:focus, .text-area:focus, .select-input:focus {
+      outline: none;
+      border-color: #60a5fa;
+    }
+
+    .voice-picker-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .voice-hint-text {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 5px;
+      line-height: 1.35;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at top center, #111c33 0%, var(--bg-base) 70%);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* =========================================================================
+       2. APP SHELL LAYOUT (FULL-VIEWPORT TABLETOP SCOREBOARD)
+       ========================================================================= */
+    .app-container {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+      gap: 8px;
+      position: relative;
+    }
+
+    /* Fullscreen / Clean Tabletop Mode hides header & footer */
+    body.clean-fs .top-dock,
+    body.clean-fs .bottom-dock {
+      display: none !important;
+    }
+
+    body.clean-fs .app-container {
+      padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+      gap: 6px;
+    }
+
+    .fs-floating-controls {
+      display: none;
+      position: fixed;
+      top: max(8px, env(safe-area-inset-top));
+      right: max(10px, env(safe-area-inset-right));
+      z-index: 60;
+      gap: 6px;
+      align-items: center;
+    }
+
+    body.clean-fs .fs-floating-controls {
+      display: flex;
+    }
+
+    .fs-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 800;
+      backdrop-filter: blur(10px);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* ======================== TOP DOCK ======================== */
+    .top-dock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border-soft);
+      backdrop-filter: blur(12px);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #10b981);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 14.5px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .rule-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .wake-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.14);
+      color: #fde047;
+      border: 1px solid rgba(250, 204, 21, 0.32);
+      display: none;
+      white-space: nowrap;
+    }
+
+    .wake-badge.active {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .dock-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 800;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .dock-btn:hover:not(:disabled) {
+      background: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .dock-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .dock-btn.active-on {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(16, 185, 129, 0.6);
+      color: #6ee7b7;
+    }
+
+    .dock-btn.accent {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border-color: rgba(147, 197, 253, 0.45);
+      color: #ffffff;
+    }
+
+    /* ======================== STATUS / CALLOUT RIBBON ======================== */
+    .status-ribbon {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 14px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-soft);
+      flex-shrink: 0;
+      min-height: 36px;
+    }
+
+    .callout-text {
+      font-size: clamp(13px, 2vw, 17px);
+      font-weight: 900;
+      color: #fef08a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ribbon-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .set-history-chip {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.15);
+      border: 1px solid var(--border-soft);
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    /* Optional Mid-Set Swap Reminder Banner */
+    .swap-reminder-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #b45309, #d97706);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 900;
+      flex-shrink: 0;
+      animation: slideDown 0.2s ease;
+    }
+
+    .swap-reminder-bar.show {
+      display: flex;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ======================== MAIN FLIP-BOARD STAGE ======================== */
+    .board-stage {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(8px, 1.8vw, 16px);
+      position: relative;
+    }
+
+    /* Portrait phones stack the two giant panels vertically for maximum touch comfort */
+    @media (max-width: 680px) and (orientation: portrait) {
+      .board-stage {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .score-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      border-radius: var(--radius-lg);
+      padding: clamp(10px, 2dvh, 22px) clamp(12px, 2.2vw, 24px);
+      overflow: hidden;
+      cursor: pointer;
+      touch-action: pan-x;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.08s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .score-panel::before {
+      /* Subtle flip-card hinge line across center */
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      background: rgba(2, 6, 23, 0.34);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .score-panel.side-team-A {
+      background: linear-gradient(165deg, var(--team-a-glow) 0%, rgba(15, 23, 42, 0.94) 55%, rgba(7, 11, 20, 0.98) 100%);
+      border: 2.5px solid var(--team-a-border);
+    }
+
+    .score-panel.side-team-B {
+      background: linear-gradient(165deg, var(--team-b-glow) 0%, rgba(15, 23, 42, 0.94) 55%, rgba(7, 11, 20, 0.98) 100%);
+      border: 2.5px solid var(--team-b-border);
+    }
+
+    .score-panel.is-serving {
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.72), var(--shadow-card);
+    }
+
+    .score-panel.tap-pulse {
+      transform: scale(0.985);
+    }
+
+    .panel-top-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 3;
+      min-width: 0;
+    }
+
+    .team-name-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 72%;
+      padding: 5px 10px;
+      margin-left: -10px;
+      border-radius: 10px;
+      text-align: left;
+      transition: background 0.15s ease;
+      min-width: 0;
+    }
+
+    .team-name-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .team-color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .side-team-A .team-color-dot { background: var(--team-a-main); box-shadow: 0 0 10px var(--team-a-main); }
+    .side-team-B .team-color-dot { background: var(--team-b-main); box-shadow: 0 0 10px var(--team-b-main); }
+
+    .team-label-text {
+      font-size: clamp(19px, min(4.2vw, 5.2dvh), 44px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sets-counter-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 12px;
+      background: rgba(2, 6, 23, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      flex-shrink: 0;
+    }
+
+    .sets-counter-pill .s-lbl {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .sets-counter-pill .s-val {
+      font-size: clamp(20px, 3vw, 32px);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+      line-height: 1;
+    }
+
+    /* Giant Flip Digit */
+    .score-digit-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 0;
+      z-index: 2;
+      position: relative;
+    }
+
+    .score-digit {
+      font-size: clamp(82px, min(30vw, 44dvh), 360px);
+      font-weight: 900;
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: 100%;
+    }
+
+    body.clean-fs .score-digit {
+      font-size: clamp(92px, min(34vw, 56dvh), 430px);
+    }
+
+    @media (max-width: 680px) and (orientation: portrait) {
+      .score-digit {
+        font-size: clamp(72px, min(32vw, 24dvh), 180px);
+      }
+      body.clean-fs .score-digit {
+        font-size: clamp(84px, min(36vw, 29dvh), 210px);
+      }
+    }
+
+    .score-digit.pop-up {
+      animation: digitPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes digitPop {
+      0% { transform: scale(0.84) translateY(8px); opacity: 0.7; }
+      65% { transform: scale(1.06) translateY(-2px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    /* Panel Bottom Row (Serve Badge + Minus Button) */
+    .panel-bottom-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 3;
+    }
+
+    .serve-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.18);
+      border: 1.5px solid rgba(250, 204, 21, 0.65);
+      color: #fde047;
+      font-size: clamp(11.5px, 1.7vw, 15px);
+      font-weight: 900;
+      min-height: 30px;
+      white-space: nowrap;
+    }
+
+    .serve-pill.hidden {
+      visibility: hidden;
+    }
+
+    .serve-box-hint {
+      font-size: 0.88em;
+      opacity: 0.88;
+      padding-left: 4px;
+      border-left: 1px solid rgba(250, 204, 21, 0.4);
+    }
+
+    .minus-chip-btn {
+      padding: 6px 13px;
+      border-radius: 10px;
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 900;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .minus-chip-btn:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fecaca;
+    }
+
+    .swipe-hint-label {
+      font-size: 11px;
+      color: rgba(148, 163, 184, 0.6);
+      font-weight: 700;
+      display: none;
+    }
+
+    @media (min-width: 760px) {
+      .swipe-hint-label {
+        display: inline;
+      }
+    }
+
+    /* ======================== BOTTOM QUICK DOCK ======================== */
+    .bottom-dock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid var(--border-soft);
+      flex-shrink: 0;
+      overflow-x: auto;
+    }
+
+    .bottom-dock-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* ======================== OVERLAYS & MODALS ======================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: #111a2e;
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--bg-surface);
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .setting-block {
+      margin-bottom: 14px;
+    }
+
+    .setting-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      flex: 1;
+      min-width: 64px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-soft);
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+      transition: all 0.14s ease;
+    }
+
+    .chip-btn.selected {
+      background: rgba(37, 99, 235, 0.25);
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    .input-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 460px) {
+      .input-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .text-input, .text-area {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .text-input:focus, .text-area:focus {
+      outline: none;
+      border-color: #60a5fa;
+    }
+
+    .color-swatches {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .swatch-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2.5px solid transparent;
+      transition: transform 0.12s ease;
+    }
+
+    .swatch-btn.selected {
+      border-color: #ffffff;
+      transform: scale(1.16);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+    }
+
+    .handicap-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+    }
+
+    .step-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-strong);
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      margin-bottom: 8px;
+    }
+
+    .toggle-row strong {
+      display: block;
+      font-size: 13.5px;
+    }
+
+    .toggle-row span {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      padding: 10px 16px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 900;
+    }
+
+    .btn-success {
+      padding: 10px 16px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 900;
+    }
+
+    .btn-secondary {
+      padding: 10px 14px;
+      border-radius: 11px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .btn-danger {
+      padding: 10px 14px;
+      border-radius: 11px;
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    /* ======================== WINNER / SET COMPLETE OVERLAY ======================== */
+    .celebration-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(2, 6, 23, 0.84);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .celebration-overlay.open {
+      display: flex;
+    }
+
+    .celebration-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 460px;
+      background: linear-gradient(180deg, #17233b 0%, #0f172a 100%);
+      border: 2px solid rgba(250, 204, 21, 0.55);
+      border-radius: 24px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
+    }
+
+    .trophy-icon {
+      font-size: 56px;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .celeb-title {
+      font-size: 24px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .celeb-score {
+      font-size: 34px;
+      font-weight: 900;
+      color: #fde047;
+      font-variant-numeric: tabular-nums;
+      margin: 8px 0;
+    }
+
+    .celeb-meta {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .celeb-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 91;
+      display: none;
+    }
+
+    /* ======================== FUN COIN FLIP & MIXER ======================== */
+    .coin-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-soft);
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .shuttle-spinner {
+      font-size: 46px;
+      display: inline-block;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mixer-result-box {
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      margin-top: 10px;
+      display: none;
+    }
+
+    .mixer-result-box.show {
+      display: block;
+    }
+
+    /* ======================== HISTORY LIST ======================== */
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      margin-bottom: 8px;
+    }
+
+    /* ======================== TOAST ======================== */
+    .toast-box {
+      position: fixed;
+      bottom: 64px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 150;
+      max-width: min(92vw, 440px);
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--border-strong);
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      text-align: center;
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ======================== COMPACT LANDSCAPE TUNING ======================== */
+    @media (max-height: 500px) {
+      .top-dock {
+        padding: 4px 8px;
+      }
+      .brand-name {
+        display: none;
+      }
+      .dock-btn {
+        padding: 5px 8px;
+        font-size: 11.5px;
+      }
+      .status-ribbon {
+        padding: 3px 10px;
+        min-height: 28px;
+      }
+      .score-panel {
+        padding: 8px 12px;
+        border-radius: 16px;
+      }
+      .bottom-dock {
+        padding: 4px 6px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .dock-btn .btn-lbl-sm-hide {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Fullscreen Exit / Undo Controls -->
+  <div class="fs-floating-controls">
+    <button class="fs-pill" onclick="undoLastPoint()" title="Rückgängig">↩ <span data-i18n="undo">Undo</span></button>
+    <button class="fs-pill" onclick="swapSides()" title="Seitenwechsel">⇄</button>
+    <button class="fs-pill" onclick="toggleCleanFullscreen()">✕ <span data-i18n="exitFs">Vollbild aus</span></button>
+  </div>
+
+  <!-- ======================== MAIN TABLETOP CONTAINER ======================== -->
+  <div class="app-container">
+
+    <!-- TOP DOCK -->
+    <header class="top-dock">
+      <div class="brand-left">
+        <div class="brand-icon" aria-hidden="true">🏸</div>
+        <div class="brand-name" data-i18n="appTitle">Badminton Freizeit</div>
+        <button id="ruleSummaryBadge" class="rule-badge" onclick="openSettingsModal()" title="Regeln anpassen">21 Pkt · Bo3</button>
+        <span id="wakeLockBadge" class="wake-badge" title="Display bleibt wach">☀️ Wach</span>
+      </div>
+
+      <div class="top-actions">
+        <button id="btnVoiceToggle" class="dock-btn" onclick="toggleVoice()" title="Sprachausgabe an/aus">
+          <span id="voiceIcon">🔇</span> <span class="btn-lbl-sm-hide" data-i18n="voice">Stimme</span>
+        </button>
+        <button id="btnSoundToggle" class="dock-btn active-on" onclick="toggleSoundFx()" title="Klick-Ton an/aus">
+          <span id="soundIcon">🔔</span>
+        </button>
+        <button class="dock-btn" onclick="openFunModal()" title="Münzwurf & Doppel-Mixer">
+          🎲 <span class="btn-lbl-sm-hide" data-i18n="funTools">Los & Mix</span>
+        </button>
+        <button class="dock-btn" onclick="openHistoryModal()" title="Letzte Spiele">
+          📜 <span id="historyCountBadge">0</span>
+        </button>
+        <button class="dock-btn" onclick="openSettingsModal()" title="Regeln & Teams">
+          ⚙️ <span class="btn-lbl-sm-hide" data-i18n="rules">Regeln</span>
+        </button>
+        <button class="dock-btn accent" onclick="toggleCleanFullscreen()" title="Tisch-Vollbild">
+          ⛶ <span class="btn-lbl-sm-hide" data-i18n="fullscreen">Vollbild</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- CALLOUT & SET SUMMARY RIBBON -->
+    <div class="status-ribbon">
+      <div id="calloutText" class="callout-text">0 beide – Auf geht's!</div>
+      <div class="ribbon-right">
+        <div id="setHistoryChips" style="display:flex;gap:5px;align-items:center;"></div>
+        <button id="btnTimerToggle" class="set-history-chip" onclick="toggleTimer()" title="Zeit starten / pausieren">⏱ <span id="matchTimerText">00:00</span></button>
+      </div>
+    </div>
+
+    <!-- MID-SET SWAP REMINDER (NON-BLOCKING) -->
+    <div id="swapReminderBar" class="swap-reminder-bar">
+      <span id="swapReminderText">⇄ Seitenwechsel im Entscheidungssatz!</span>
+      <div style="display:flex;gap:6px;">
+        <button class="dock-btn" style="background:#fff;color:#0f172a;border-color:#fff;" onclick="acceptMidSetSwap()" data-i18n="swapNow">Jetzt tauschen</button>
+        <button class="dock-btn" style="background:rgba(0,0,0,0.25);border-color:rgba(255,255,255,0.3);" onclick="dismissMidSetSwap()">✕</button>
+      </div>
+    </div>
+
+    <!-- GIANT DUAL FLIP-BOARD STAGE -->
+    <main class="board-stage">
+      <!-- LEFT SCORE PANEL -->
+      <section id="panelLeft" class="score-panel side-team-A" role="button" tabindex="0" aria-label="Punkt für linkes Team">
+        <div class="panel-top-row">
+          <button class="team-name-btn" onclick="event.stopPropagation(); openQuickRename('left')" title="Tippen zum Umbenennen">
+            <span class="team-color-dot"></span>
+            <span id="leftTeamName" class="team-label-text">Team Blau</span>
+          </button>
+          <div class="sets-counter-pill" id="leftSetsPill">
+            <span class="s-lbl" data-i18n="setsShort">Sätze</span>
+            <span id="leftSetsVal" class="s-val">0</span>
+          </div>
+        </div>
+
+        <div class="score-digit-wrap">
+          <div id="leftScoreDigit" class="score-digit">0</div>
+        </div>
+
+        <div class="panel-bottom-row">
+          <div id="leftServePill" class="serve-pill">
+            <span>🏸 <span data-i18n="serve">Aufschlag</span></span>
+            <span id="leftServeBox" class="serve-box-hint">Rechts</span>
+          </div>
+          <span class="swipe-hint-label" data-i18n="tapHint">Tippen +1 · Wischen ↓ -1</span>
+          <button class="minus-chip-btn" onclick="event.stopPropagation(); subtractPointBySide('left')" title="-1 Punkt">−1</button>
+        </div>
+      </section>
+
+      <!-- RIGHT SCORE PANEL -->
+      <section id="panelRight" class="score-panel side-team-B" role="button" tabindex="0" aria-label="Punkt für rechtes Team">
+        <div class="panel-top-row">
+          <button class="team-name-btn" onclick="event.stopPropagation(); openQuickRename('right')" title="Tippen zum Umbenennen">
+            <span class="team-color-dot"></span>
+            <span id="rightTeamName" class="team-label-text">Team Orange</span>
+          </button>
+          <div class="sets-counter-pill" id="rightSetsPill">
+            <span class="s-lbl" data-i18n="setsShort">Sätze</span>
+            <span id="rightSetsVal" class="s-val">0</span>
+          </div>
+        </div>
+
+        <div class="score-digit-wrap">
+          <div id="rightScoreDigit" class="score-digit">0</div>
+        </div>
+
+        <div class="panel-bottom-row">
+          <div id="rightServePill" class="serve-pill hidden">
+            <span>🏸 <span data-i18n="serve">Aufschlag</span></span>
+            <span id="rightServeBox" class="serve-box-hint">Rechts</span>
+          </div>
+          <span class="swipe-hint-label" data-i18n="tapHint">Tippen +1 · Wischen ↓ -1</span>
+          <button class="minus-chip-btn" onclick="event.stopPropagation(); subtractPointBySide('right')" title="-1 Punkt">−1</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM QUICK ACTION BAR -->
+    <footer class="bottom-dock">
+      <div class="bottom-dock-group">
+        <button id="btnUndo" class="dock-btn" onclick="undoLastPoint()">↩ <span data-i18n="undo">Rückgängig</span></button>
+        <button class="dock-btn" onclick="swapSides()">⇄ <span data-i18n="swapSides">Seiten tauschen</span></button>
+        <button class="dock-btn" onclick="toggleServeTeamManual()">🏸 <span data-i18n="switchServe">Aufschlag</span></button>
+      </div>
+      <div class="bottom-dock-group">
+        <button class="dock-btn" onclick="speakCurrentScore(true)">🗣 <span class="btn-lbl-sm-hide" data-i18n="sayScore">Ansagen</span></button>
+        <button id="btnResetMatch" class="dock-btn accent" onclick="handleQuickNewMatch()">＋ <span data-i18n="newMatch">Neues Spiel</span></button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ======================== CONFETTI & WINNER OVERLAY ======================== -->
+  <canvas id="confettiCanvas"></canvas>
+  <div id="celebrationOverlay" class="celebration-overlay">
+    <div class="celebration-card">
+      <div id="celebIcon" class="trophy-icon">🏆</div>
+      <div id="celebTitle" class="celeb-title">Team Blau gewinnt!</div>
+      <div id="celebScore" class="celeb-score">21 : 18</div>
+      <div id="celebMeta" class="celeb-meta">Satz 1 · Dauer 12:34</div>
+      <div id="celebActions" class="celeb-actions"></div>
+    </div>
+  </div>
+
+  <!-- ======================== MODAL: REGELN & TEAMS ======================== -->
+  <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this) closeSettingsModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title" data-i18n="settingsTitle">⚙️ Schnell-Regeln & Teams</div>
+        <button class="modal-close" onclick="closeSettingsModal()">✕</button>
+      </div>
+
+      <!-- Language Selector -->
+      <div class="setting-block">
+        <span class="setting-label" data-i18n="languageLbl">Sprache / Language</span>
+        <div class="chip-row" id="langChips">
+          <button class="chip-btn" data-lang="de" onclick="setLanguage('de')">🇩🇪 Deutsch</button>
+          <button class="chip-btn" data-lang="en" onclick="setLanguage('en')">🇬🇧 English</button>
+        </div>
+      </div>
+
+      <!-- AI / Natural Voice Picker -->
+      <div class="setting-block">
+        <span class="setting-label" data-i18n="voiceSelectLbl">🔊 Sprecher-Stimme (Natural / KI bevorzugt)</span>
+        <div class="voice-picker-row">
+          <select id="cfgVoiceSelect" class="select-input" onchange="onVoiceSelectChange(this.value)"></select>
+          <button class="dock-btn accent" style="flex-shrink:0;padding:9px 12px;" onclick="testSelectedVoice()">▶ <span data-i18n="voiceTest">Test</span></button>
+        </div>
+        <div id="voiceQualityHint" class="voice-hint-text"></div>
+      </div>
+
+      <!-- Teams & Colors -->
+      <div class="setting-block">
+        <div class="input-row-2">
+          <div>
+            <span class="setting-label" data-i18n="teamALbl">Team 1 (Name & Farbe)</span>
+            <input id="cfgNameA" class="text-input" type="text" maxlength="26" placeholder="Team Blau">
+            <div id="swatchesA" class="color-swatches"></div>
+          </div>
+          <div>
+            <span class="setting-label" data-i18n="teamBLbl">Team 2 (Name & Farbe)</span>
+            <input id="cfgNameB" class="text-input" type="text" maxlength="26" placeholder="Team Orange">
+            <div id="swatchesB" class="color-swatches"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Target Points -->
+      <div class="setting-block">
+        <span class="setting-label" data-i18n="targetPtsLbl">Punkte pro Satz</span>
+        <div class="chip-row" id="targetPtsChips">
+          <button class="chip-btn" data-pts="11" onclick="selectCfgPoints(11)">11</button>
+          <button class="chip-btn" data-pts="15" onclick="selectCfgPoints(15)">15</button>
+          <button class="chip-btn" data-pts="21" onclick="selectCfgPoints(21)">21</button>
+          <button class="chip-btn" data-pts="30" onclick="selectCfgPoints(30)">30</button>
+        </div>
+      </div>
+
+      <!-- Match Format -->
+      <div class="setting-block">
+        <span class="setting-label" data-i18n="formatLbl">Spielmodus (Sätze)</span>
+        <div class="chip-row" id="setsModeChips">
+          <button class="chip-btn" data-sets="1" onclick="selectCfgSets(1)" data-i18n="oneSet">1 Satz</button>
+          <button class="chip-btn" data-sets="3" onclick="selectCfgSets(3)" data-i18n="bestOf3">Best of 3</button>
+          <button class="chip-btn" data-sets="0" onclick="selectCfgSets(0)" data-i18n="endless">Endlos</button>
+        </div>
+      </div>
+
+      <!-- Win by 2 Toggle -->
+      <div class="toggle-row">
+        <div>
+          <strong data-i18n="deuceTitle">Verlängerung (2 Punkte Vorsprung)</strong>
+          <span data-i18n="deuceDesc">Z. B. bei 20:20 weiter bis 2 Pkt. Abstand (Cap 30)</span>
+        </div>
+        <button id="cfgDeuceToggle" class="dock-btn active-on" onclick="toggleCfgDeuce()">AN</button>
+      </div>
+
+      <!-- Handicap Starting Points -->
+      <div class="setting-block">
+        <span class="setting-label" data-i18n="handicapLbl">Vorgabe / Handicap (Startpunkte für neuen Satz)</span>
+        <div class="input-row-2">
+          <div class="handicap-stepper">
+            <button class="step-btn" onclick="adjustCfgHandicap('A', -1)">−</button>
+            <div style="text-align:center;">
+              <div style="font-size:11px;color:var(--text-muted);" id="hcpLabelA">Team 1</div>
+              <div style="font-size:18px;font-weight:900;" id="hcpValA">0</div>
+            </div>
+            <button class="step-btn" onclick="adjustCfgHandicap('A', 1)">+</button>
+          </div>
+          <div class="handicap-stepper">
+            <button class="step-btn" onclick="adjustCfgHandicap('B', -1)">−</button>
+            <div style="text-align:center;">
+              <div style="font-size:11px;color:var(--text-muted);" id="hcpLabelB">Team 2</div>
+              <div style="font-size:18px;font-weight:900;" id="hcpValB">0</div>
+            </div>
+            <button class="step-btn" onclick="adjustCfgHandicap('B', 1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeSettingsModal()" data-i18n="cancel">Abbrechen</button>
+        <button class="btn-secondary" onclick="applySettings(false)" data-i18n="saveOnly">Übernehmen</button>
+        <button class="btn-success" onclick="applySettings(true)" data-i18n="saveAndNew">Übernehmen & Neu starten</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== MODAL: QUICK INLINE RENAME ======================== -->
+  <div id="renameModal" class="modal-backdrop" onclick="if(event.target===this) closeRenameModal()">
+    <div class="modal-card" style="max-width:380px;">
+      <div class="modal-header">
+        <div class="modal-title" data-i18n="renameTitle">✏️ Team umbenennen</div>
+        <button class="modal-close" onclick="closeRenameModal()">✕</button>
+      </div>
+      <div class="setting-block">
+        <input id="quickRenameInput" class="text-input" type="text" maxlength="26" onkeydown="if(event.key==='Enter') saveQuickRename()">
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeRenameModal()" data-i18n="cancel">Abbrechen</button>
+        <button class="btn-primary" onclick="saveQuickRename()" data-i18n="save">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== MODAL: FUN TOOLS (COIN FLIP & DOUBLES MIXER) ======================== -->
+  <div id="funModal" class="modal-backdrop" onclick="if(event.target===this) closeFunModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title" data-i18n="funModalTitle">🎲 Aufschlag-Los & Doppel-Mixer</div>
+        <button class="modal-close" onclick="closeFunModal()">✕</button>
+      </div>
+
+      <!-- 1. Shuttle Spin / Coin Flip -->
+      <div class="coin-stage">
+        <div id="shuttleSpinner" class="shuttle-spinner">🏸</div>
+        <div id="coinResultText" style="font-size:15px;font-weight:900;color:#fde047;" data-i18n="coinPrompt">Wer schlägt zuerst auf?</div>
+        <button class="btn-primary" onclick="runShuttleLottery()" data-i18n="coinBtn">🎲 Federball drehen!</button>
+      </div>
+
+      <!-- 2. Random Doubles Team Mixer -->
+      <div class="setting-block">
+        <span class="setting-label" data-i18n="mixerTitle">👥 Zufällige Doppel-Paarung (4+ Namen eingeben)</span>
+        <textarea id="mixerNamesInput" class="text-area" rows="3" placeholder="Anna, Max, Lisa, Tom"></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+          <button class="btn-success" onclick="generateMixedTeams()" data-i18n="mixBtn">🔀 Teams auslosen</button>
+        </div>
+        <div id="mixerResultBox" class="mixer-result-box">
+          <div id="mixerResultText" style="font-size:14px;font-weight:800;margin-bottom:8px;"></div>
+          <button class="btn-primary" onclick="startMatchWithMixedTeams()" data-i18n="useMixedBtn">▶ Mit diesen Teams spielen</button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeFunModal()" data-i18n="close">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== MODAL: SESSION HISTORY ======================== -->
+  <div id="historyModal" class="modal-backdrop" onclick="if(event.target===this) closeHistoryModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title" data-i18n="historyTitle">📜 Letzte Spiele</div>
+        <button class="modal-close" onclick="closeHistoryModal()">✕</button>
+      </div>
+
+      <div id="historyListContainer"></div>
+
+      <div class="modal-footer">
+        <button id="btnClearHistory" class="btn-danger" onclick="clearHistory()">🗑 <span data-i18n="clearAll">Alle löschen</span></button>
+        <button class="btn-secondary" onclick="closeHistoryModal()" data-i18n="close">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
+
+  <script>
+    'use strict';
+
+    /* =========================================================================
+       1. I18N DICTIONARY (DE / EN) & COLOR PALETTE
+       ========================================================================= */
+    const COLOR_PALETTE = [
+      { id: 'blue',   main: '#2563eb', glow: 'rgba(37, 99, 235, 0.36)',  border: 'rgba(96, 165, 250, 0.72)' },
+      { id: 'orange', main: '#ea580c', glow: 'rgba(234, 88, 12, 0.36)',  border: 'rgba(251, 146, 60, 0.72)' },
+      { id: 'green',  main: '#059669', glow: 'rgba(16, 185, 129, 0.34)', border: 'rgba(52, 211, 153, 0.72)' },
+      { id: 'rose',   main: '#e11d48', glow: 'rgba(225, 29, 72, 0.34)',  border: 'rgba(251, 113, 133, 0.72)' },
+      { id: 'purple', main: '#9333ea', glow: 'rgba(147, 51, 234, 0.34)', border: 'rgba(192, 132, 252, 0.72)' },
+      { id: 'gold',   main: '#ca8a04', glow: 'rgba(202, 138, 4, 0.34)',  border: 'rgba(250, 204, 21, 0.72)' }
+    ];
+
+    const I18N = {
+      de: {
+        speechLang: 'de-DE',
+        appTitle: 'Badminton Freizeit',
+        voice: 'Stimme',
+        funTools: 'Los & Mix',
+        rules: 'Regeln',
+        fullscreen: 'Vollbild',
+        exitFs: 'Vollbild aus',
+        setsShort: 'Sätze',
+        serve: 'Aufschlag',
+        boxRight: 'Rechts',
+        boxLeft: 'Links',
+        tapHint: 'Tippen +1 · Wischen ↓ -1',
+        undo: 'Rückgängig',
+        swapSides: 'Seiten',
+        switchServe: 'Aufschlag',
+        sayScore: 'Ansagen',
+        newMatch: 'Neues Spiel',
+        confirmNew: 'Neu starten?',
+        swapNow: 'Jetzt tauschen',
+        midSwapText: '⇄ Seitenwechsel bei {p} Punkten im Entscheidungssatz!',
+        settingsTitle: '⚙️ Schnell-Regeln & Teams',
+        languageLbl: 'Sprache / Language',
+        teamALbl: 'Team 1 (Name & Farbe)',
+        teamBLbl: 'Team 2 (Name & Farbe)',
+        targetPtsLbl: 'Punkte pro Satz',
+        formatLbl: 'Spielmodus (Sätze)',
+        oneSet: '1 Satz',
+        bestOf3: 'Best of 3',
+        endless: 'Endlos',
+        deuceTitle: 'Verlängerung (2 Punkte Vorsprung)',
+        deuceDesc: 'Bei Gleichstand weiter bis 2 Pkt. Abstand (Cap +9)',
+        handicapLbl: 'Vorgabe / Handicap (Startpunkte)',
+        cancel: 'Abbrechen',
+        save: 'Speichern',
+        saveOnly: 'Übernehmen',
+        saveAndNew: 'Speichern & Neu',
+        renameTitle: '✏️ Team umbenennen',
+        funModalTitle: '🎲 Aufschlag-Los & Doppel-Mixer',
+        coinPrompt: 'Wer schlägt zuerst auf?',
+        coinBtn: '🎲 Federball drehen!',
+        coinResult: '🏸 {team} hat den ersten Aufschlag!',
+        mixerTitle: '👥 Zufällige Doppel-Paarung (4+ Namen)',
+        mixBtn: '🔀 Teams auslosen',
+        useMixedBtn: '▶ Mit diesen Teams spielen',
+        needFourNames: 'Bitte mindestens 4 Namen (getrennt durch Komma oder Zeilenumbruch) eingeben.',
+        close: 'Schließen',
+        historyTitle: '📜 Letzte Spiele',
+        historyEmpty: 'Noch keine abgeschlossenen Spiele in dieser Sitzung.',
+        clearAll: 'Alle löschen',
+        confirmClear: 'Wirklich alle löschen?',
+        on: 'AN',
+        off: 'AUS',
+        allEvenStart: '0 beide – Auf geht’s!',
+        allEven: '{s} beide',
+        scorePair: '{a} : {b}',
+        setPoint: 'Satzball!',
+        matchPoint: 'Matchball!',
+        setWonTitle: '{team} gewinnt Satz {g}!',
+        matchWonTitle: '{team} gewinnt das Spiel!',
+        nextSetBtn: '▶ Nächsten Satz starten (mit Seitenwechsel)',
+        rematchBtn: '🔁 Revanche (Seiten getauscht)',
+        newFreshBtn: '✨ Neues Spiel (0:0)',
+        keepViewingBtn: 'Zurück zum Board',
+        durationLbl: 'Dauer',
+        toastSwapped: 'Spielfeldseiten getauscht.',
+        toastUndo: 'Letzten Punkt rückgängig gemacht.',
+        toastNoUndo: 'Nichts zum Rückgängigmachen.',
+        toastVoiceOn: '🔊 Sprachausgabe eingeschaltet.',
+        toastVoiceOff: '🔇 Sprachausgabe ausgeschaltet.',
+        toastVoiceUnsupported: 'Sprachausgabe wird von diesem Browser nicht unterstützt.',
+        toastNewStarted: 'Neues Spiel gestartet!',
+        ptsShort: 'Pkt',
+        endlessShort: 'Endlos',
+        setWord: 'Satz',
+        voiceSelectLbl: '🔊 Sprecher-Stimme (Natural / KI bevorzugt)',
+        voiceAuto: '✨ Automatisch (beste KI-Stimme)',
+        voiceTest: 'Test',
+        voiceSample: '14, 12. Satzball!',
+        voiceHintGood: '✨ Natürliche KI-/Neural-Stimme erkannt: {name}',
+        voiceHintRobotic: 'ℹ️ Tipp: In Microsoft Edge („Online Natural“), Chrome („Google Deutsch“) oder iOS-Stimmen (Erweitert) klingen Stimmen deutlich menschlicher.'
+      },
+      en: {
+        speechLang: 'en-US',
+        appTitle: 'Badminton Quick Score',
+        voice: 'Voice',
+        funTools: 'Toss & Mix',
+        rules: 'Rules',
+        fullscreen: 'Fullscreen',
+        exitFs: 'Exit Full',
+        setsShort: 'Sets',
+        serve: 'Serve',
+        boxRight: 'Right',
+        boxLeft: 'Left',
+        tapHint: 'Tap +1 · Swipe ↓ -1',
+        undo: 'Undo',
+        swapSides: 'Swap Sides',
+        switchServe: 'Serve',
+        sayScore: 'Announce',
+        newMatch: 'New Match',
+        confirmNew: 'Start New?',
+        swapNow: 'Swap Now',
+        midSwapText: '⇄ Change ends at {p} points in deciding game!',
+        settingsTitle: '⚙️ Quick Rules & Teams',
+        languageLbl: 'Language / Sprache',
+        teamALbl: 'Team 1 (Name & Color)',
+        teamBLbl: 'Team 2 (Name & Color)',
+        targetPtsLbl: 'Points per Game',
+        formatLbl: 'Match Format',
+        oneSet: '1 Game',
+        bestOf3: 'Best of 3',
+        endless: 'Endless',
+        deuceTitle: 'Win by 2 (Setting)',
+        deuceDesc: 'Continue at deuce until 2-point lead (capped)',
+        handicapLbl: 'Handicap (Starting Score)',
+        cancel: 'Cancel',
+        save: 'Save',
+        saveOnly: 'Apply',
+        saveAndNew: 'Apply & Restart',
+        renameTitle: '✏️ Rename Team',
+        funModalTitle: '🎲 Serve Toss & Doubles Mixer',
+        coinPrompt: 'Who serves first?',
+        coinBtn: '🎲 Spin Shuttle!',
+        coinResult: '🏸 {team} serves first!',
+        mixerTitle: '👥 Random Doubles Mixer (4+ names)',
+        mixBtn: '🔀 Shuffle Teams',
+        useMixedBtn: '▶ Play with these teams',
+        needFourNames: 'Please enter at least 4 names (comma or new line separated).',
+        close: 'Close',
+        historyTitle: '📜 Recent Matches',
+        historyEmpty: 'No completed matches saved yet.',
+        clearAll: 'Clear All',
+        confirmClear: 'Really clear all?',
+        on: 'ON',
+        off: 'OFF',
+        allEvenStart: 'Love all – Play!',
+        allEven: '{s} all',
+        scorePair: '{a} : {b}',
+        setPoint: 'Game Point!',
+        matchPoint: 'Match Point!',
+        setWonTitle: '{team} wins Game {g}!',
+        matchWonTitle: '{team} wins the Match!',
+        nextSetBtn: '▶ Start Next Game (Swap Sides)',
+        rematchBtn: '🔁 Rematch (Swap Sides)',
+        newFreshBtn: '✨ Fresh Match (0:0)',
+        keepViewingBtn: 'Back to Board',
+        durationLbl: 'Time',
+        toastSwapped: 'Court sides swapped.',
+        toastUndo: 'Undid last point.',
+        toastNoUndo: 'Nothing to undo.',
+        toastVoiceOn: '🔊 Voice score enabled.',
+        toastVoiceOff: '🔇 Voice score muted.',
+        toastVoiceUnsupported: 'Voice synthesis is not supported in this browser.',
+        toastNewStarted: 'New match started!',
+        ptsShort: 'Pts',
+        endlessShort: 'Endless',
+        setWord: 'Game',
+        voiceSelectLbl: '🔊 Announcer Voice (Natural / AI preferred)',
+        voiceAuto: '✨ Auto (Best Natural Voice)',
+        voiceTest: 'Test',
+        voiceSample: '14, 12. Game Point!',
+        voiceHintGood: '✨ Natural AI voice active: {name}',
+        voiceHintRobotic: 'ℹ️ Tip: Microsoft Edge ("Online Natural"), Chrome ("Google English"), or iOS Enhanced voices sound much more human.'
+      }
+    };
+
+    /* =========================================================================
+       2. GLOBAL STATE & STORAGE KEYS (ISOLATED FROM REFEREE v1.4.0)
+       ========================================================================= */
+    const STORAGE_KEY_STATE = 'bwf_freizeit_v10_state';
+    const STORAGE_KEY_HISTORY = 'bwf_freizeit_v10_history';
+
+    let appState = null;
+    let historyList = [];
+    let undoStack = [];
+
+    // Runtime helpers
+    let timerInterval = null;
+    let timerRunning = false;
+    let timerBaseSec = 0;
+    let timerAnchorMs = 0;
+    let wakeLockSentinel = null;
+    let audioCtx = null;
+    let toastTimer = null;
+    let confirmNewPending = false;
+    let confirmClearHistoryPending = false;
+    let renameTargetSide = 'left';
+    let lastMixedPair = null;
+    let tempCfg = null;
+    let confettiAnimId = null;
+    let cachedSpeechVoices = [];
+
+    function createDefaultState() {
+      return {
+        lang: 'de',
+        voiceEnabled: false,
+        voiceURI: { de: '', en: '' },
+        soundEnabled: true,
+        rules: {
+          targetPoints: 21,
+          setsMode: 3,       // 1 = 1 set, 3 = Best of 3, 0 = Endless
+          winByTwo: true,
+          handicapA: 0,
+          handicapB: 0
+        },
+        teams: {
+          A: { name: 'Team Blau', colorId: 'blue', setsWon: 0 },
+          B: { name: 'Team Orange', colorId: 'orange', setsWon: 0 }
+        },
+        sides: { left: 'A', right: 'B' },
+        score: { A: 0, B: 0 },
+        servingTeam: 'A',
+        currentSet: 1,
+        completedSets: [],   // [{ a: 21, b: 18, winner: 'A' }]
+        setOver: false,
+        matchOver: false,
+        winner: null,
+        midSwapShown: false,
+        elapsedSeconds: 0
+      };
+    }
+
+    function t(key, vars = {}) {
+      const pack = I18N[appState && appState.lang] || I18N.de;
+      let str = pack[key] || I18N.de[key] || key;
+      Object.keys(vars).forEach(k => {
+        str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), String(vars[k]));
+      });
+      return str;
+    }
+
+    /* =========================================================================
+       3. STORAGE & WAKE LOCK & SYNTHESIZED SOUND FX
+       ========================================================================= */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_STATE);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.teams && parsed.score && parsed.rules) {
+            appState = Object.assign(createDefaultState(), parsed);
+            appState.rules = Object.assign(createDefaultState().rules, parsed.rules || {});
+            appState.voiceURI = Object.assign({ de: '', en: '' }, parsed.voiceURI || {});
+            if (!I18N[appState.lang]) appState.lang = 'de';
+          }
+        }
+      } catch (_) {}
+      if (!appState) appState = createDefaultState();
+
+      try {
+        const rawH = localStorage.getItem(STORAGE_KEY_HISTORY);
+        if (rawH) {
+          const parsedH = JSON.parse(rawH);
+          if (Array.isArray(parsedH)) historyList = parsedH;
+        }
+      } catch (_) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(appState));
+      } catch (_) {}
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyList));
+      } catch (_) {}
+    }
+
+    async function requestWakeLock() {
+      const badge = document.getElementById('wakeLockBadge');
+      if (!('wakeLock' in navigator)) return;
+      try {
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        if (badge) badge.classList.add('active');
+        wakeLockSentinel.addEventListener('release', () => {
+          if (badge) badge.classList.remove('active');
+        });
+      } catch (_) {
+        if (badge) badge.classList.remove('active');
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        requestWakeLock();
+      }
+    });
+
+    function playTone(type) {
+      if (!appState || !appState.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'point') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        } else if (type === 'undo') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(280, now + 0.1);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        } else if (type === 'win') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          osc.frequency.setValueAtTime(1046.5, now + 0.3);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          osc.start(now);
+          osc.stop(now + 0.55);
+        }
+      } catch (_) {}
+    }
+
+    function scoreVoiceQuality(voice, langCode) {
+      const name = String(voice.name || '').toLowerCase();
+      const vLang = String(voice.lang || '').toLowerCase();
+      let score = 0;
+
+      // Strongly prioritize Neural / Natural / AI / Cloud voices
+      if (name.includes('natural') || name.includes('neural')) score += 120;
+      if (name.includes('premium') || name.includes('enhanced') || name.includes('siri')) score += 95;
+      if (name.includes('google')) score += 85;
+      if (name.includes('online')) score += 55;
+      if (voice.localService === false) score += 20;
+
+      // Prefer exact primary locale (de-DE / en-US / en-GB)
+      if (langCode === 'de' && vLang === 'de-de') score += 25;
+      if (langCode === 'en' && (vLang === 'en-gb' || vLang === 'en-us')) score += 25;
+
+      // Demote old robotic legacy SAPI / compact voices
+      if (/(hedda|stefan|katja desktop|david|zira|mark|espeak|compact|eloquence)/.test(name) && !name.includes('natural') && !name.includes('online')) {
+        score -= 45;
+      }
+      return score;
+    }
+
+    function isNaturalVoice(voice) {
+      if (!voice) return false;
+      const n = String(voice.name || '').toLowerCase();
+      return /(natural|neural|google|premium|enhanced|siri|online)/.test(n);
+    }
+
+    function refreshSpeechVoices() {
+      if (!('speechSynthesis' in window)) return [];
+      try {
+        const list = window.speechSynthesis.getVoices() || [];
+        if (list.length) cachedSpeechVoices = list;
+      } catch (_) {}
+      return cachedSpeechVoices;
+    }
+
+    function getRankedVoicesForLang(langCode) {
+      const prefix = langCode === 'en' ? 'en' : 'de';
+      const all = refreshSpeechVoices();
+      return all
+        .filter(v => String(v.lang || '').toLowerCase().startsWith(prefix))
+        .sort((a, b) => scoreVoiceQuality(b, prefix) - scoreVoiceQuality(a, prefix));
+    }
+
+    function resolveBestVoice(langCode) {
+      const prefix = langCode === 'en' ? 'en' : 'de';
+      const ranked = getRankedVoicesForLang(prefix);
+      if (!ranked.length) return null;
+
+      const savedUri = appState && appState.voiceURI ? appState.voiceURI[prefix] : '';
+      if (savedUri) {
+        const match = ranked.find(v => v.voiceURI === savedUri || v.name === savedUri);
+        if (match) return match;
+      }
+      return ranked[0];
+    }
+
+    function initSpeechVoices() {
+      if (!('speechSynthesis' in window)) return;
+      refreshSpeechVoices();
+      try {
+        window.speechSynthesis.onvoiceschanged = () => {
+          refreshSpeechVoices();
+          if (document.getElementById('settingsModal').classList.contains('open')) {
+            populateVoiceSelect();
+          }
+        };
+      } catch (_) {}
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const voice = resolveBestVoice(appState.lang);
+        if (voice) {
+          utter.voice = voice;
+          utter.lang = voice.lang;
+        } else {
+          utter.lang = t('speechLang');
+        }
+        // Slightly calmer cadence sounds more like a real human umpire
+        utter.rate = isNaturalVoice(voice) ? 1.0 : 0.96;
+        utter.pitch = 1.0;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      box.textContent = String(msg || '');
+      box.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.remove('show'), 2600);
+    }
+
+    /* =========================================================================
+       4. MATCH TIMER
+       ========================================================================= */
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function syncTimerClock() {
+      if (timerRunning) {
+        appState.elapsedSeconds = timerBaseSec + Math.max(0, Math.floor((Date.now() - timerAnchorMs) / 1000));
+      }
+      const el = document.getElementById('matchTimerText');
+      if (el) el.textContent = formatTime(appState.elapsedSeconds);
+    }
+
+    function toggleTimer(forceState = null) {
+      const next = typeof forceState === 'boolean' ? forceState : !timerRunning;
+      if (next === timerRunning) return;
+      if (!next && timerRunning) {
+        syncTimerClock();
+      }
+      timerRunning = next;
+      if (timerRunning) {
+        timerBaseSec = appState.elapsedSeconds || 0;
+        timerAnchorMs = Date.now();
+        timerInterval = setInterval(syncTimerClock, 500);
+      } else if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      syncTimerClock();
+    }
+
+    /* =========================================================================
+       5. SCORING RULES ENGINE (FLEXIBLE CASUAL LOGIC)
+       ========================================================================= */
+    function getCapPoints() {
+      const target = Number(appState.rules.targetPoints) || 21;
+      if (target === 21) return 30;
+      return target + 9;
+    }
+
+    function checkSetWinner(a, b) {
+      if (appState.rules.setsMode === 0) return null; // Endless mode never ends automatically
+      const target = Number(appState.rules.targetPoints) || 21;
+      const winByTwo = Boolean(appState.rules.winByTwo);
+      const cap = getCapPoints();
+
+      if (!winByTwo) {
+        if (a >= target) return 'A';
+        if (b >= target) return 'B';
+        return null;
+      }
+      if (a >= cap) return 'A';
+      if (b >= cap) return 'B';
+      if (a >= target && (a - b) >= 2) return 'A';
+      if (b >= target && (b - a) >= 2) return 'B';
+      return null;
+    }
+
+    function getCalloutStatus(forSpeech = false) {
+      const srv = appState.servingTeam;
+      const rcv = srv === 'A' ? 'B' : 'A';
+      const sPts = appState.score[srv];
+      const rPts = appState.score[rcv];
+
+      if (appState.matchOver && appState.winner) {
+        return t('matchWonTitle', { team: appState.teams[appState.winner].name });
+      }
+      if (appState.setOver) {
+        const last = appState.completedSets[appState.completedSets.length - 1];
+        const wName = last && appState.teams[last.winner] ? appState.teams[last.winner].name : '';
+        return t('setWonTitle', { team: wName, g: appState.currentSet });
+      }
+      if (sPts === 0 && rPts === 0 && appState.completedSets.length === 0) {
+        return t('allEvenStart');
+      }
+
+      const baseScore = (sPts === rPts)
+        ? t('allEven', { s: sPts })
+        : (forSpeech ? `${sPts}, ${rPts}` : t('scorePair', { a: sPts, b: rPts }));
+
+      if (appState.rules.setsMode === 0) return baseScore;
+
+      // Check Game Point / Match Point
+      const target = Number(appState.rules.targetPoints) || 21;
+      const cap = getCapPoints();
+      const winByTwo = Boolean(appState.rules.winByTwo);
+      const setsNeeded = appState.rules.setsMode === 1 ? 1 : 2;
+
+      const isCloseToWin = (pts, opp) => {
+        if (!winByTwo) return pts === target - 1;
+        if (pts === cap - 1 && opp === cap - 1) return true;
+        return pts >= target - 1 && pts > opp;
+      };
+
+      const aGP = isCloseToWin(appState.score.A, appState.score.B);
+      const bGP = isCloseToWin(appState.score.B, appState.score.A);
+
+      if (aGP || bGP) {
+        const aMP = aGP && (appState.teams.A.setsWon + 1 >= setsNeeded);
+        const bMP = bGP && (appState.teams.B.setsWon + 1 >= setsNeeded);
+        const tag = (aMP || bMP) ? t('matchPoint') : t('setPoint');
+        return forSpeech ? `${baseScore}. ${tag}` : `${baseScore} · ${tag}`;
+      }
+      return baseScore;
+    }
+
+    function speakCurrentScore(forceSpeak = false) {
+      if (!forceSpeak && !appState.voiceEnabled) return;
+      const text = getCalloutStatus(true).replace(/[🏆🏸⇄·]/g, ' ');
+      speakText(text);
+    }
+
+    function pushUndo() {
+      undoStack.push(JSON.parse(JSON.stringify(appState)));
+      if (undoStack.length > 80) undoStack.shift();
+    }
+
+    function addPointBySide(side) {
+      if (appState.setOver || appState.matchOver) return;
+      const teamKey = appState.sides[side];
+      if (!teamKey) return;
+
+      confirmNewPending = false;
+      pushUndo();
+
+      if (!timerRunning) toggleTimer(true);
+
+      appState.score[teamKey] += 1;
+      appState.servingTeam = teamKey;
+
+      // Visual pulse + digit pop
+      const panelEl = document.getElementById(side === 'left' ? 'panelLeft' : 'panelRight');
+      const digitEl = document.getElementById(side === 'left' ? 'leftScoreDigit' : 'rightScoreDigit');
+      if (panelEl) {
+        panelEl.classList.add('tap-pulse');
+        setTimeout(() => panelEl.classList.remove('tap-pulse'), 110);
+      }
+      if (digitEl) {
+        digitEl.classList.remove('pop-up');
+        void digitEl.offsetWidth;
+        digitEl.classList.add('pop-up');
+      }
+
+      // Optional mid-set side swap reminder in deciding game (Best of 3, Game 3)
+      const target = Number(appState.rules.targetPoints) || 21;
+      const halfPt = Math.ceil(target / 2);
+      const maxScore = Math.max(appState.score.A, appState.score.B);
+      if (appState.rules.setsMode === 3 && appState.currentSet === 3 && maxScore === halfPt && !appState.midSwapShown) {
+        appState.midSwapShown = true;
+        document.getElementById('swapReminderText').textContent = t('midSwapText', { p: halfPt });
+        document.getElementById('swapReminderBar').classList.add('show');
+      }
+
+      // Check Set / Match Win
+      const setWinner = checkSetWinner(appState.score.A, appState.score.B);
+      if (setWinner) {
+        appState.setOver = true;
+        appState.teams[setWinner].setsWon += 1;
+        appState.completedSets.push({
+          setNum: appState.currentSet,
+          a: appState.score.A,
+          b: appState.score.B,
+          winner: setWinner
+        });
+
+        const setsNeeded = appState.rules.setsMode === 1 ? 1 : 2;
+        if (appState.teams[setWinner].setsWon >= setsNeeded) {
+          appState.matchOver = true;
+          appState.winner = setWinner;
+          toggleTimer(false);
+          recordMatchToHistory();
+        }
+        playTone('win');
+        renderAll();
+        speakCurrentScore(false);
+        openCelebrationOverlay(setWinner);
+        return;
+      }
+
+      playTone('point');
+      renderAll();
+      speakCurrentScore(false);
+    }
+
+    function subtractPointBySide(side) {
+      if (appState.setOver || appState.matchOver) {
+        undoLastPoint();
+        return;
+      }
+      const teamKey = appState.sides[side];
+      if (!teamKey || appState.score[teamKey] <= 0) return;
+      pushUndo();
+      appState.score[teamKey] -= 1;
+      playTone('undo');
+      renderAll();
+    }
+
+    function undoLastPoint() {
+      if (!undoStack.length) {
+        showToast(t('toastNoUndo'));
+        return;
+      }
+      closeCelebrationOverlay();
+      document.getElementById('swapReminderBar').classList.remove('show');
+      appState = undoStack.pop();
+      playTone('undo');
+      showToast(t('toastUndo'));
+      renderAll();
+    }
+
+    function swapSides() {
+      pushUndo();
+      const tmp = appState.sides.left;
+      appState.sides.left = appState.sides.right;
+      appState.sides.right = tmp;
+      document.getElementById('swapReminderBar').classList.remove('show');
+      showToast(t('toastSwapped'));
+      renderAll();
+    }
+
+    function acceptMidSetSwap() {
+      swapSides();
+    }
+
+    function dismissMidSetSwap() {
+      document.getElementById('swapReminderBar').classList.remove('show');
+    }
+
+    function toggleServeTeamManual() {
+      pushUndo();
+      appState.servingTeam = appState.servingTeam === 'A' ? 'B' : 'A';
+      renderAll();
+    }
+
+    function startNextSet() {
+      closeCelebrationOverlay();
+      document.getElementById('swapReminderBar').classList.remove('show');
+      pushUndo();
+
+      // Swap sides for new set
+      const tmp = appState.sides.left;
+      appState.sides.left = appState.sides.right;
+      appState.sides.right = tmp;
+
+      const lastSet = appState.completedSets[appState.completedSets.length - 1];
+      appState.currentSet += 1;
+      appState.score = {
+        A: Number(appState.rules.handicapA) || 0,
+        B: Number(appState.rules.handicapB) || 0
+      };
+      appState.servingTeam = lastSet ? lastSet.winner : appState.servingTeam;
+      appState.setOver = false;
+      appState.midSwapShown = false;
+
+      if (!timerRunning) toggleTimer(true);
+      renderAll();
+    }
+
+    function startNewMatch(swapSidesNow = false) {
+      closeCelebrationOverlay();
+      document.getElementById('swapReminderBar').classList.remove('show');
+      toggleTimer(false);
+      undoStack = [];
+      confirmNewPending = false;
+
+      if (swapSidesNow) {
+        const tmp = appState.sides.left;
+        appState.sides.left = appState.sides.right;
+        appState.sides.right = tmp;
+      }
+
+      appState.teams.A.setsWon = 0;
+      appState.teams.B.setsWon = 0;
+      appState.score = {
+        A: Number(appState.rules.handicapA) || 0,
+        B: Number(appState.rules.handicapB) || 0
+      };
+      appState.currentSet = 1;
+      appState.completedSets = [];
+      appState.setOver = false;
+      appState.matchOver = false;
+      appState.winner = null;
+      appState.midSwapShown = false;
+      appState.elapsedSeconds = 0;
+
+      showToast(t('toastNewStarted'));
+      renderAll();
+    }
+
+    function handleQuickNewMatch() {
+      const hasAnyScore = appState.score.A > 0 || appState.score.B > 0 || appState.completedSets.length > 0;
+      if (hasAnyScore && !appState.matchOver && !confirmNewPending) {
+        confirmNewPending = true;
+        renderBottomButtons();
+        setTimeout(() => {
+          if (confirmNewPending) {
+            confirmNewPending = false;
+            renderBottomButtons();
+          }
+        }, 3500);
+        return;
+      }
+      startNewMatch(false);
+    }
+
+    /* =========================================================================
+       6. VOICE, SOUND & FULLSCREEN CONTROLS
+       ========================================================================= */
+    function toggleVoice() {
+      if (!('speechSynthesis' in window)) {
+        showToast(t('toastVoiceUnsupported'));
+        return;
+      }
+      appState.voiceEnabled = !appState.voiceEnabled;
+      renderTopDock();
+      saveState();
+      if (appState.voiceEnabled) {
+        showToast(t('toastVoiceOn'));
+        speakCurrentScore(true);
+      } else {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+        showToast(t('toastVoiceOff'));
+      }
+    }
+
+    function toggleSoundFx() {
+      appState.soundEnabled = !appState.soundEnabled;
+      renderTopDock();
+      saveState();
+      if (appState.soundEnabled) playTone('point');
+    }
+
+    function toggleCleanFullscreen() {
+      const isClean = document.body.classList.contains('clean-fs');
+      const isNativeFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+
+      if (isClean || isNativeFs) {
+        document.body.classList.remove('clean-fs');
+        if (isNativeFs) {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) { try { exit.call(document); } catch (_) {} }
+        }
+      } else {
+        document.body.classList.add('clean-fs');
+        const root = document.documentElement;
+        const req = root.requestFullscreen || root.webkitRequestFullscreen;
+        if (req) { try { req.call(root); } catch (_) {} }
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) {
+        document.body.classList.remove('clean-fs');
+      }
+    });
+
+    /* =========================================================================
+       7. CELEBRATION & CONFETTI CANVAS
+       ========================================================================= */
+    function openCelebrationOverlay(winnerKey) {
+      const isMatch = appState.matchOver;
+      const winTeam = appState.teams[winnerKey];
+      document.getElementById('celebIcon').textContent = isMatch ? '🏆' : '🎉';
+      document.getElementById('celebTitle').textContent = isMatch
+        ? t('matchWonTitle', { team: winTeam.name })
+        : t('setWonTitle', { team: winTeam.name, g: appState.currentSet });
+
+      const scoresLine = appState.completedSets.map(s => `${s.a} : ${s.b}`).join('  ·  ');
+      document.getElementById('celebScore').textContent = `${appState.score.A} : ${appState.score.B}`;
+      document.getElementById('celebMeta').textContent =
+        `${scoresLine}  ·  ${t('durationLbl')}: ${formatTime(appState.elapsedSeconds)}`;
+
+      const actEl = document.getElementById('celebActions');
+      if (!isMatch) {
+        actEl.innerHTML = `
+          <button class="btn-success" onclick="startNextSet()">${t('nextSetBtn')}</button>
+          <button class="btn-secondary" onclick="closeCelebrationOverlay()">${t('keepViewingBtn')}</button>
+        `;
+      } else {
+        actEl.innerHTML = `
+          <button class="btn-success" onclick="startNewMatch(true)">${t('rematchBtn')}</button>
+          <button class="btn-primary" onclick="closeCelebrationOverlay(); openFunModal();">${t('funTools')}</button>
+          <button class="btn-secondary" onclick="closeCelebrationOverlay()">${t('keepViewingBtn')}</button>
+        `;
+        launchConfetti();
+      }
+      document.getElementById('celebrationOverlay').classList.add('open');
+    }
+
+    function closeCelebrationOverlay() {
+      document.getElementById('celebrationOverlay').classList.remove('open');
+      stopConfetti();
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      if (!canvas) return;
+      canvas.style.display = 'block';
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const ctx = canvas.getContext('2d');
+      const colors = ['#3b82f6', '#f97316', '#10b981', '#facc15', '#f43f5e', '#a855f7'];
+      const pieces = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.6,
+        w: 6 + Math.random() * 6,
+        h: 10 + Math.random() * 8,
+        vx: (Math.random() - 0.5) * 3.5,
+        vy: 2.5 + Math.random() * 4,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      const startMs = Date.now();
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        if (Date.now() - startMs < 3600) {
+          confettiAnimId = requestAnimationFrame(frame);
+        } else {
+          stopConfetti();
+        }
+      }
+      stopConfetti();
+      confettiAnimId = requestAnimationFrame(frame);
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      const canvas = document.getElementById('confettiCanvas');
+      if (canvas) canvas.style.display = 'none';
+    }
+
+    /* =========================================================================
+       8. SETTINGS, QUICK RENAME, FUN TOOLS & HISTORY MODALS
+       ========================================================================= */
+    function openSettingsModal() {
+      tempCfg = {
+        nameA: appState.teams.A.name,
+        nameB: appState.teams.B.name,
+        colorA: appState.teams.A.colorId,
+        colorB: appState.teams.B.colorId,
+        targetPoints: appState.rules.targetPoints,
+        setsMode: appState.rules.setsMode,
+        winByTwo: appState.rules.winByTwo,
+        handicapA: appState.rules.handicapA,
+        handicapB: appState.rules.handicapB
+      };
+      document.getElementById('cfgNameA').value = tempCfg.nameA;
+      document.getElementById('cfgNameB').value = tempCfg.nameB;
+      renderSettingsModalState();
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.remove('open');
+    }
+
+    function renderSettingsModalState() {
+      if (!tempCfg) return;
+      document.querySelectorAll('#langChips .chip-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.lang === appState.lang);
+      });
+      document.querySelectorAll('#targetPtsChips .chip-btn').forEach(btn => {
+        btn.classList.toggle('selected', Number(btn.dataset.pts) === Number(tempCfg.targetPoints));
+      });
+      document.querySelectorAll('#setsModeChips .chip-btn').forEach(btn => {
+        btn.classList.toggle('selected', Number(btn.dataset.sets) === Number(tempCfg.setsMode));
+      });
+
+      const deuceBtn = document.getElementById('cfgDeuceToggle');
+      deuceBtn.textContent = tempCfg.winByTwo ? t('on') : t('off');
+      deuceBtn.classList.toggle('active-on', tempCfg.winByTwo);
+
+      document.getElementById('hcpLabelA').textContent = document.getElementById('cfgNameA').value.trim() || 'Team 1';
+      document.getElementById('hcpLabelB').textContent = document.getElementById('cfgNameB').value.trim() || 'Team 2';
+      document.getElementById('hcpValA').textContent = String(tempCfg.handicapA);
+      document.getElementById('hcpValB').textContent = String(tempCfg.handicapB);
+
+      const buildSwatches = (teamKey, currentId) => COLOR_PALETTE.map(c =>
+        `<button class="swatch-btn${c.id === currentId ? ' selected' : ''}" style="background:${c.main};" onclick="selectTeamColor('${teamKey}','${c.id}')" aria-label="${c.id}"></button>`
+      ).join('');
+      document.getElementById('swatchesA').innerHTML = buildSwatches('A', tempCfg.colorA);
+      document.getElementById('swatchesB').innerHTML = buildSwatches('B', tempCfg.colorB);
+      populateVoiceSelect();
+    }
+
+    function populateVoiceSelect() {
+      const sel = document.getElementById('cfgVoiceSelect');
+      const hintEl = document.getElementById('voiceQualityHint');
+      if (!sel) return;
+
+      const lang = appState.lang === 'en' ? 'en' : 'de';
+      const ranked = getRankedVoicesForLang(lang);
+      const savedUri = (appState.voiceURI && appState.voiceURI[lang]) || '';
+
+      let optsHtml = `<option value="">${escapeHtml(t('voiceAuto'))}</option>`;
+      ranked.forEach(v => {
+        const star = isNaturalVoice(v) ? '✨ ' : '';
+        const selected = (savedUri === v.voiceURI) ? ' selected' : '';
+        optsHtml += `<option value="${escapeHtml(v.voiceURI)}"${selected}>${star}${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`;
+      });
+      sel.innerHTML = optsHtml;
+      sel.value = savedUri;
+
+      if (hintEl) {
+        const activeVoice = resolveBestVoice(lang);
+        if (activeVoice && isNaturalVoice(activeVoice)) {
+          hintEl.textContent = t('voiceHintGood', { name: activeVoice.name });
+          hintEl.style.color = '#6ee7b7';
+        } else {
+          hintEl.textContent = t('voiceHintRobotic');
+          hintEl.style.color = 'var(--text-muted)';
+        }
+      }
+    }
+
+    function onVoiceSelectChange(uri) {
+      const lang = appState.lang === 'en' ? 'en' : 'de';
+      if (!appState.voiceURI) appState.voiceURI = { de: '', en: '' };
+      appState.voiceURI[lang] = uri || '';
+      saveState();
+      populateVoiceSelect();
+    }
+
+    function testSelectedVoice() {
+      if (!('speechSynthesis' in window)) {
+        showToast(t('toastVoiceUnsupported'));
+        return;
+      }
+      speakText(t('voiceSample'));
+    }
+
+    function setLanguage(lang) {
+      if (!I18N[lang]) return;
+      appState.lang = lang;
+      document.documentElement.lang = lang;
+      applyTranslations();
+      renderAll();
+      renderSettingsModalState();
+    }
+
+    function selectTeamColor(teamKey, colorId) {
+      if (teamKey === 'A') tempCfg.colorA = colorId;
+      else tempCfg.colorB = colorId;
+      renderSettingsModalState();
+    }
+
+    function selectCfgPoints(pts) {
+      tempCfg.targetPoints = pts;
+      tempCfg.handicapA = Math.min(tempCfg.handicapA, pts - 1);
+      tempCfg.handicapB = Math.min(tempCfg.handicapB, pts - 1);
+      renderSettingsModalState();
+    }
+
+    function selectCfgSets(mode) {
+      tempCfg.setsMode = mode;
+      renderSettingsModalState();
+    }
+
+    function toggleCfgDeuce() {
+      tempCfg.winByTwo = !tempCfg.winByTwo;
+      renderSettingsModalState();
+    }
+
+    function adjustCfgHandicap(teamKey, delta) {
+      const maxH = Math.max(0, (Number(tempCfg.targetPoints) || 21) - 1);
+      if (teamKey === 'A') {
+        tempCfg.handicapA = Math.max(0, Math.min(maxH, tempCfg.handicapA + delta));
+      } else {
+        tempCfg.handicapB = Math.max(0, Math.min(maxH, tempCfg.handicapB + delta));
+      }
+      renderSettingsModalState();
+    }
+
+    function applySettings(restartMatch) {
+      appState.teams.A.name = document.getElementById('cfgNameA').value.trim() || 'Team Blau';
+      appState.teams.B.name = document.getElementById('cfgNameB').value.trim() || 'Team Orange';
+      appState.teams.A.colorId = tempCfg.colorA;
+      appState.teams.B.colorId = tempCfg.colorB;
+      appState.rules.targetPoints = tempCfg.targetPoints;
+      appState.rules.setsMode = tempCfg.setsMode;
+      appState.rules.winByTwo = tempCfg.winByTwo;
+      appState.rules.handicapA = tempCfg.handicapA;
+      appState.rules.handicapB = tempCfg.handicapB;
+
+      closeSettingsModal();
+      if (restartMatch) {
+        startNewMatch(false);
+      } else {
+        // If current set is still 0:0, apply handicap immediately
+        if (appState.score.A === 0 && appState.score.B === 0 && !appState.setOver) {
+          appState.score.A = appState.rules.handicapA;
+          appState.score.B = appState.rules.handicapB;
+        }
+        renderAll();
+      }
+    }
+
+    /* Quick Inline Rename */
+    function openQuickRename(side) {
+      renameTargetSide = side;
+      const teamKey = appState.sides[side];
+      const inp = document.getElementById('quickRenameInput');
+      inp.value = appState.teams[teamKey].name;
+      document.getElementById('renameModal').classList.add('open');
+      setTimeout(() => { inp.focus(); inp.select(); }, 50);
+    }
+
+    function closeRenameModal() {
+      document.getElementById('renameModal').classList.remove('open');
+    }
+
+    function saveQuickRename() {
+      const teamKey = appState.sides[renameTargetSide];
+      const val = document.getElementById('quickRenameInput').value.trim();
+      if (val) appState.teams[teamKey].name = val;
+      closeRenameModal();
+      renderAll();
+    }
+
+    /* Fun Tools: Coin Flip & Doubles Mixer */
+    function openFunModal() {
+      document.getElementById('coinResultText').textContent = t('coinPrompt');
+      document.getElementById('mixerResultBox').classList.remove('show');
+      document.getElementById('funModal').classList.add('open');
+    }
+
+    function closeFunModal() {
+      document.getElementById('funModal').classList.remove('open');
+    }
+
+    function runShuttleLottery() {
+      const spinner = document.getElementById('shuttleSpinner');
+      const spins = 720 + Math.floor(Math.random() * 720);
+      spinner.style.transform = `rotate(${spins}deg)`;
+      const winnerKey = Math.random() < 0.5 ? 'A' : 'B';
+      playTone('point');
+      setTimeout(() => {
+        appState.servingTeam = winnerKey;
+        const msg = t('coinResult', { team: appState.teams[winnerKey].name });
+        document.getElementById('coinResultText').textContent = msg;
+        renderAll();
+        if (appState.voiceEnabled) speakText(msg.replace(/[🏸]/g, ''));
+      }, 420);
+    }
+
+    function generateMixedTeams() {
+      const raw = document.getElementById('mixerNamesInput').value || '';
+      const names = raw.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+      if (names.length < 4) {
+        showToast(t('needFourNames'));
+        return;
+      }
+      // Fisher-Yates shuffle
+      for (let i = names.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [names[i], names[j]] = [names[j], names[i]];
+      }
+      const pairA = `${names[0]} & ${names[1]}`;
+      const pairB = `${names[2]} & ${names[3]}`;
+      const bench = names.slice(4);
+      lastMixedPair = { pairA, pairB };
+
+      const box = document.getElementById('mixerResultBox');
+      const resText = document.getElementById('mixerResultText');
+      resText.innerHTML = `
+        <div>🔵 ${escapeHtml(pairA)}</div>
+        <div style="margin:4px 0;color:var(--text-muted);font-size:12px;">vs.</div>
+        <div>🟠 ${escapeHtml(pairB)}</div>
+        ${bench.length ? `<div style="margin-top:6px;font-size:12px;color:var(--text-muted);">Pause: ${escapeHtml(bench.join(', '))}</div>` : ''}
+      `;
+      box.classList.add('show');
+      playTone('point');
+    }
+
+    function startMatchWithMixedTeams() {
+      if (!lastMixedPair) return;
+      appState.teams.A.name = lastMixedPair.pairA;
+      appState.teams.B.name = lastMixedPair.pairB;
+      closeFunModal();
+      startNewMatch(false);
+    }
+
+    /* Session History */
+    function recordMatchToHistory() {
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const entry = {
+        id: Date.now(),
+        time: timeStr,
+        teamA: appState.teams.A.name,
+        teamB: appState.teams.B.name,
+        setsA: appState.teams.A.setsWon,
+        setsB: appState.teams.B.setsWon,
+        winner: appState.winner,
+        scores: appState.completedSets.map(s => `${s.a}:${s.b}`).join(', '),
+        duration: formatTime(appState.elapsedSeconds)
+      };
+      historyList.unshift(entry);
+      if (historyList.length > 40) historyList = historyList.slice(0, 40);
+      saveHistory();
+    }
+
+    function openHistoryModal() {
+      confirmClearHistoryPending = false;
+      renderHistoryModal();
+      document.getElementById('historyModal').classList.add('open');
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('historyModal').classList.remove('open');
+    }
+
+    function renderHistoryModal() {
+      const box = document.getElementById('historyListContainer');
+      const clearBtn = document.getElementById('btnClearHistory');
+      clearBtn.style.display = historyList.length ? 'inline-flex' : 'none';
+      clearBtn.textContent = confirmClearHistoryPending ? `⚠️ ${t('confirmClear')}` : `🗑 ${t('clearAll')}`;
+
+      if (!historyList.length) {
+        box.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:13.5px;">${escapeHtml(t('historyEmpty'))}</div>`;
+        return;
+      }
+      box.innerHTML = historyList.map(item => `
+        <div class="history-item">
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:900;font-size:14px;">
+              ${item.winner === 'A' ? '🏆 ' : ''}${escapeHtml(item.teamA)}
+              <span style="color:var(--text-muted);font-weight:700;">vs.</span>
+              ${item.winner === 'B' ? '🏆 ' : ''}${escapeHtml(item.teamB)}
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">
+              ${escapeHtml(item.scores)} · ⏱ ${escapeHtml(item.duration)} · ${escapeHtml(item.time)}
+            </div>
+          </div>
+          <div style="font-size:16px;font-weight:900;color:#fde047;">${item.setsA}:${item.setsB}</div>
+        </div>
+      `).join('');
+    }
+
+    function clearHistory() {
+      if (!confirmClearHistoryPending) {
+        confirmClearHistoryPending = true;
+        renderHistoryModal();
+        return;
+      }
+      confirmClearHistoryPending = false;
+      historyList = [];
+      saveHistory();
+      renderTopDock();
+      renderHistoryModal();
+    }
+
+    /* =========================================================================
+       9. RENDERING & THEME APPLICATION
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function applyTeamThemeColors() {
+      const cA = COLOR_PALETTE.find(c => c.id === appState.teams.A.colorId) || COLOR_PALETTE[0];
+      const cB = COLOR_PALETTE.find(c => c.id === appState.teams.B.colorId) || COLOR_PALETTE[1];
+      const root = document.documentElement.style;
+      root.setProperty('--team-a-main', cA.main);
+      root.setProperty('--team-a-glow', cA.glow);
+      root.setProperty('--team-a-border', cA.border);
+      root.setProperty('--team-b-main', cB.main);
+      root.setProperty('--team-b-glow', cB.glow);
+      root.setProperty('--team-b-border', cB.border);
+    }
+
+    function applyTranslations() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (key) el.textContent = t(key);
+      });
+    }
+
+    function renderTopDock() {
+      const modeLbl = appState.rules.setsMode === 0
+        ? t('endlessShort')
+        : `${appState.rules.targetPoints} ${t('ptsShort')} · ${appState.rules.setsMode === 1 ? '1S' : 'Bo3'}`;
+      document.getElementById('ruleSummaryBadge').textContent = modeLbl;
+      document.getElementById('historyCountBadge').textContent = String(historyList.length);
+
+      const vBtn = document.getElementById('btnVoiceToggle');
+      vBtn.classList.toggle('active-on', appState.voiceEnabled);
+      document.getElementById('voiceIcon').textContent = appState.voiceEnabled ? '🔊' : '🔇';
+
+      const sBtn = document.getElementById('btnSoundToggle');
+      sBtn.classList.toggle('active-on', appState.soundEnabled);
+      document.getElementById('soundIcon').textContent = appState.soundEnabled ? '🔔' : '🔕';
+    }
+
+    function renderBottomButtons() {
+      document.getElementById('btnUndo').disabled = undoStack.length === 0;
+      const resetBtn = document.getElementById('btnResetMatch');
+      resetBtn.innerHTML = confirmNewPending
+        ? `⚠️ <span>${escapeHtml(t('confirmNew'))}</span>`
+        : `＋ <span>${escapeHtml(t('newMatch'))}</span>`;
+    }
+
+    function renderBoard() {
+      applyTeamThemeColors();
+
+      const leftKey = appState.sides.left;
+      const rightKey = appState.sides.right;
+      const leftTeam = appState.teams[leftKey];
+      const rightTeam = appState.teams[rightKey];
+
+      const panelLeft = document.getElementById('panelLeft');
+      const panelRight = document.getElementById('panelRight');
+
+      panelLeft.className = `score-panel side-team-${leftKey}${appState.servingTeam === leftKey && !appState.matchOver ? ' is-serving' : ''}`;
+      panelRight.className = `score-panel side-team-${rightKey}${appState.servingTeam === rightKey && !appState.matchOver ? ' is-serving' : ''}`;
+
+      document.getElementById('leftTeamName').textContent = leftTeam.name;
+      document.getElementById('rightTeamName').textContent = rightTeam.name;
+      document.getElementById('leftScoreDigit').textContent = String(appState.score[leftKey]);
+      document.getElementById('rightScoreDigit').textContent = String(appState.score[rightKey]);
+      document.getElementById('leftSetsVal').textContent = String(leftTeam.setsWon);
+      document.getElementById('rightSetsVal').textContent = String(rightTeam.setsWon);
+
+      const showSets = appState.rules.setsMode !== 0;
+      document.getElementById('leftSetsPill').style.display = showSets ? 'flex' : 'none';
+      document.getElementById('rightSetsPill').style.display = showSets ? 'flex' : 'none';
+
+      // Serve pills + even/odd side court hint
+      const leftServing = appState.servingTeam === leftKey && !appState.matchOver;
+      const rightServing = appState.servingTeam === rightKey && !appState.matchOver;
+      document.getElementById('leftServePill').classList.toggle('hidden', !leftServing);
+      document.getElementById('rightServePill').classList.toggle('hidden', !rightServing);
+      document.getElementById('leftServeBox').textContent = (appState.score[leftKey] % 2 === 0) ? t('boxRight') : t('boxLeft');
+      document.getElementById('rightServeBox').textContent = (appState.score[rightKey] % 2 === 0) ? t('boxRight') : t('boxLeft');
+
+      // Status ribbon
+      document.getElementById('calloutText').textContent = getCalloutStatus();
+      const chipsEl = document.getElementById('setHistoryChips');
+      chipsEl.innerHTML = appState.completedSets.map(s =>
+        `<span class="set-history-chip">${t('setWord')[0]}${s.setNum}: ${s.a}:${s.b}</span>`
+      ).join('');
+      syncTimerClock();
+    }
+
+    function renderAll() {
+      renderTopDock();
+      renderBoard();
+      renderBottomButtons();
+      saveState();
+    }
+
+    /* =========================================================================
+       10. TOUCH SWIPE-DOWN (-1), TAP (+1) & KEYBOARD SHORTCUTS
+       ========================================================================= */
+    function bindPanelInteractions(panelId, side) {
+      const el = document.getElementById(panelId);
+      if (!el) return;
+
+      let touchStartY = 0;
+      let touchStartX = 0;
+      let swipedDown = false;
+
+      el.addEventListener('touchstart', (e) => {
+        if (e.target.closest('button')) return;
+        const touch = e.touches[0];
+        touchStartY = touch.clientY;
+        touchStartX = touch.clientX;
+        swipedDown = false;
+      }, { passive: true });
+
+      el.addEventListener('touchend', (e) => {
+        if (e.target.closest('button')) return;
+        const touch = e.changedTouches[0];
+        const dy = touch.clientY - touchStartY;
+        const dx = Math.abs(touch.clientX - touchStartX);
+        if (dy > 55 && dy > dx * 1.4) {
+          swipedDown = true;
+          subtractPointBySide(side);
+        }
+      }, { passive: true });
+
+      el.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        if (swipedDown) {
+          swipedDown = false;
+          return;
+        }
+        addPointBySide(side);
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      // Ignore shortcuts while typing in inputs/modals
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (document.querySelector('.modal-backdrop.open')) {
+        if (e.key === 'Escape') {
+          closeSettingsModal();
+          closeRenameModal();
+          closeFunModal();
+          closeHistoryModal();
+        }
+        return;
+      }
+
+      if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        addPointBySide('left');
+      } else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'l') {
+        e.preventDefault();
+        addPointBySide('right');
+      } else if (e.key === 'Backspace' || e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        undoLastPoint();
+      } else if (e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        swapSides();
+      } else if (e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        toggleCleanFullscreen();
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        speakCurrentScore(true);
+      }
+    });
+
+    /* =========================================================================
+       11. APP INITIALIZATION
+       ========================================================================= */
+    window.onload = function () {
+      loadState();
+      document.documentElement.lang = appState.lang || 'de';
+      initSpeechVoices();
+      applyTranslations();
+      bindPanelInteractions('panelLeft', 'left');
+      bindPanelInteractions('panelRight', 'right');
+      renderAll();
+      requestWakeLock();
+    };
+  </script>
+</body>
+</html>
