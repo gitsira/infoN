@@ -1,0 +1,4918 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0f172a">
+  <title>Badminton Spielbericht v1.3.2</title>
+  <style>
+    :root {
+      --bg-app: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-surface-2: #273549;
+      --bg-card: #162032;
+      --border-subtle: rgba(148, 163, 184, 0.22);
+      --border-strong: rgba(148, 163, 184, 0.42);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #cbd5e1;
+      --team-a: #3b82f6;
+      --team-a-soft: rgba(59, 130, 246, 0.16);
+      --team-a-border: rgba(59, 130, 246, 0.55);
+      --team-b: #f97316;
+      --team-b-soft: rgba(249, 115, 22, 0.16);
+      --team-b-border: rgba(249, 115, 22, 0.55);
+      --accent-green: #10b981;
+      --accent-yellow: #facc15;
+      --accent-red: #ef4444;
+      --court-green: #15803d;
+      --court-green-dark: #166534;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.38);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.35;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      user-select: none;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* ======================== TOP BAR ======================== */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 10px;
+      padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #10b981);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .mode-pill {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      white-space: nowrap;
+    }
+
+    .version-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      white-space: nowrap;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .top-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .top-btn:hover {
+      background: var(--bg-surface-2);
+      border-color: var(--border-strong);
+    }
+
+    .top-btn:active {
+      transform: scale(0.97);
+    }
+
+    .top-btn.primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border-color: rgba(147, 197, 253, 0.4);
+      color: #fff;
+    }
+
+    .top-btn.live-ok {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+    }
+
+    .top-btn.live-warn {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+    }
+
+    .top-btn.live-err {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(239, 68, 68, 0.6);
+      color: #fca5a5;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    .top-btn.live-ok .live-dot {
+      box-shadow: 0 0 8px #34d399;
+      animation: pulseDot 1.6s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .badge-count {
+      background: rgba(148, 163, 184, 0.24);
+      color: #e2e8f0;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* ======================== INTERVAL BANNER ======================== */
+    .interval-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 16px;
+      background: linear-gradient(90deg, #1d4ed8, #0f766e);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .interval-banner.active {
+      display: flex;
+    }
+
+    .interval-banner.warning {
+      background: linear-gradient(90deg, #b91c1c, #ea580c);
+    }
+
+    .interval-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+    }
+
+    .interval-clock {
+      font-variant-numeric: tabular-nums;
+      font-size: 24px;
+      font-weight: 900;
+      padding: 2px 10px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.28);
+    }
+
+    .interval-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .interval-btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .interval-btn.strong {
+      background: #fff;
+      color: #0f172a;
+      border-color: #fff;
+    }
+
+    /* ======================== MAIN LAYOUT ======================== */
+    .app-shell {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 12px max(12px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .app-shell {
+        padding: 10px max(10px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+        gap: 12px;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-lg);
+      min-width: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-dim);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    /* ======================== ANNOUNCEMENT BAR ======================== */
+    .announce-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+      border: 1px solid var(--border-strong);
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .announce-text {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fef08a;
+    }
+
+    .set-pills-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .set-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--text-dim);
+      border: 1px solid var(--border-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .set-pill.current {
+      background: rgba(59, 130, 246, 0.25);
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.55);
+    }
+
+    /* ======================== SCOREBOARD GRID (LEFT SCORE | COURT | RIGHT SCORE) ======================== */
+    .scoreboard-grid {
+      display: grid;
+      grid-template-columns: minmax(220px, 0.85fr) minmax(420px, 1.85fr) minmax(220px, 0.85fr);
+      gap: 12px;
+      margin-bottom: 12px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1080px) {
+      .scoreboard-grid {
+        grid-template-columns: minmax(175px, 0.8fr) minmax(280px, 1.6fr) minmax(175px, 0.8fr);
+        gap: 10px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .scoreboard-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .scoreboard-grid #leftScoreCard {
+        order: 1;
+      }
+      .scoreboard-grid #rightScoreCard {
+        order: 2;
+      }
+      .scoreboard-grid .court-wrap {
+        grid-column: 1 / -1;
+        order: 3;
+      }
+    }
+
+    @media (max-height: 540px) and (min-width: 560px) {
+      .scoreboard-grid {
+        grid-template-columns: minmax(145px, 0.78fr) minmax(240px, 1.65fr) minmax(145px, 0.78fr);
+        gap: 8px;
+      }
+      .scoreboard-grid #leftScoreCard,
+      .scoreboard-grid #rightScoreCard,
+      .scoreboard-grid .court-wrap {
+        order: unset;
+        grid-column: auto;
+      }
+      .score-card {
+        padding: 8px 7px;
+        gap: 5px;
+      }
+      .side-tag {
+        display: none;
+      }
+      .score-card-top {
+        gap: 4px;
+        align-items: center;
+      }
+      .team-code {
+        font-size: 13.5px;
+      }
+      .team-players {
+        font-size: 10.5px;
+      }
+      .games-won-badge {
+        min-width: 32px;
+        padding: 2px 4px;
+      }
+      .games-won-badge span:first-child {
+        font-size: 8px;
+      }
+      .games-won-badge span:last-child {
+        font-size: 14px;
+      }
+      .serve-indicator {
+        font-size: 10px;
+        padding: 2px 6px;
+        min-height: 20px;
+      }
+      .score-number {
+        font-size: clamp(34px, 7.5vw, 52px);
+      }
+      .big-score-btn {
+        padding: 7px 5px;
+      }
+    }
+
+    .score-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      border: 2px solid var(--border-subtle);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.1s ease;
+      overflow: hidden;
+    }
+
+    .score-card.team-A {
+      background: linear-gradient(180deg, rgba(59, 130, 246, 0.14), rgba(30, 41, 59, 0.96));
+      border-color: var(--team-a-border);
+    }
+
+    .score-card.team-B {
+      background: linear-gradient(180deg, rgba(249, 115, 22, 0.14), rgba(30, 41, 59, 0.96));
+      border-color: var(--team-b-border);
+    }
+
+    .score-card.serving {
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.55), 0 12px 26px rgba(0, 0, 0, 0.32);
+    }
+
+    .score-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .team-meta {
+      min-width: 0;
+    }
+
+    .side-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .team-code {
+      font-size: 19px;
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .team-players {
+      font-size: 13px;
+      color: var(--text-dim);
+      font-weight: 600;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .games-won-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 52px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .games-won-badge span:first-child {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .games-won-badge span:last-child {
+      font-size: 20px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+    }
+
+    .serve-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.18);
+      color: #fde047;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      align-self: flex-start;
+      min-height: 26px;
+    }
+
+    .serve-indicator.hidden {
+      visibility: hidden;
+    }
+
+    .big-score-btn {
+      width: 100%;
+      padding: 14px 10px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 0.08s ease, background 0.14s ease;
+    }
+
+    .big-score-btn:hover:not(:disabled) {
+      background: rgba(15, 23, 42, 0.78);
+    }
+
+    .big-score-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .score-number {
+      font-size: clamp(54px, 9vw, 84px);
+      font-weight: 900;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+    }
+
+    .score-sub {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6ee7b7;
+    }
+
+    .next-game-cta {
+      display: none;
+      width: 100%;
+      padding: 13px 16px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 900;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+    }
+
+    .next-game-cta.show {
+      display: block;
+    }
+
+    /* ======================== ACTION BUTTONS ======================== */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 1080px) {
+      .actions-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .actions-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .act-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      transition: background 0.14s ease, transform 0.1s ease;
+    }
+
+    .act-btn:hover:not(:disabled) {
+      background: var(--bg-surface-2);
+    }
+
+    .act-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .act-btn.warn-card {
+      background: rgba(250, 204, 21, 0.14);
+      border-color: rgba(250, 204, 21, 0.45);
+      color: #fde047;
+    }
+
+    .act-btn.fault-card {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+
+    .act-btn.black-card {
+      background: rgba(15, 23, 42, 0.9);
+      border-color: rgba(148, 163, 184, 0.55);
+      color: #e2e8f0;
+    }
+
+    /* ======================== COURT SVG ======================== */
+    .court-wrap {
+      background: #0b1324;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .court-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+    }
+
+    .court-legend {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* ======================== SCORESHEET PANEL ======================== */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .meta-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .meta-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .meta-field label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .meta-field input {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .meta-field input:focus {
+      outline: none;
+      border-color: var(--team-a);
+    }
+
+    .sheet-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .sheet-tab {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+    }
+
+    .sheet-tab.active {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: rgba(59, 130, 246, 0.65);
+      color: #fff;
+    }
+
+    .sheet-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      background: #0b1220;
+    }
+
+    .bwf-table {
+      border-collapse: collapse;
+      min-width: 100%;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bwf-table th,
+    .bwf-table td {
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 5px 6px;
+      text-align: center;
+      min-width: 28px;
+      height: 29px;
+      white-space: nowrap;
+    }
+
+    .bwf-table th.player-col,
+    .bwf-table td.player-col {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: #172235;
+      text-align: left;
+      min-width: 115px;
+      max-width: 145px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 700;
+      padding-left: 8px;
+    }
+
+    .bwf-table tr.team-row-A td.player-col {
+      border-left: 3px solid var(--team-a);
+    }
+
+    .bwf-table tr.team-row-B td.player-col {
+      border-left: 3px solid var(--team-b);
+    }
+
+    .bwf-table tr.team-divider td {
+      border-top: 2px solid rgba(148, 163, 184, 0.5);
+    }
+
+    .cell-srv { color: #fde047; font-weight: 900; }
+    .cell-rcv { color: #93c5fd; font-weight: 900; }
+    .cell-pt { color: #f8fafc; font-weight: 800; }
+    .cell-card-W { background: rgba(250, 204, 21, 0.25); color: #fde047; font-weight: 900; }
+    .cell-card-F { background: rgba(239, 68, 68, 0.28); color: #fca5a5; font-weight: 900; }
+    .cell-card-D { background: #020617; color: #f8fafc; font-weight: 900; }
+    .cell-card-I, .cell-card-L { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; font-weight: 900; }
+
+    .event-log-box {
+      margin-top: 10px;
+      max-height: 150px;
+      overflow-y: auto;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border-subtle);
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .event-log-item {
+      padding: 3px 0;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.15);
+    }
+
+    .event-log-item:last-child {
+      border-bottom: none;
+    }
+
+    /* ======================== MODALS ======================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: #131d31;
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .field-row label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .field-row input,
+    .field-row select,
+    .field-row textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .field-row textarea {
+      min-height: 82px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      resize: vertical;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .btn-primary {
+      padding: 9px 16px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .btn-danger {
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.22);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .btn-success {
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .court-chip-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .court-chip {
+      padding: 8px 6px;
+      border-radius: 9px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .court-chip.active {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+
+    .court-chip.occupied {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fde68a;
+    }
+
+    .status-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      margin-bottom: 12px;
+    }
+
+    .status-box.err {
+      border-color: rgba(239, 68, 68, 0.55);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fecaca;
+    }
+
+    .status-box.ok {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.12);
+      color: #a7f3d0;
+    }
+
+    .archive-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ======================== TV / LIVE OVERLAY ======================== */
+    .tv-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: #020617;
+      display: none;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    .tv-overlay.open {
+      display: flex;
+    }
+
+    .tv-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: rgba(15, 23, 42, 0.96);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.24);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .tv-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 16px;
+    }
+
+    .tv-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tv-body {
+      flex: 1;
+      min-height: 0;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      width: 100%;
+    }
+
+    .tv-overlay.tv-fs-mode .tv-topbar {
+      display: none;
+    }
+
+    .tv-overlay.tv-fs-mode .tv-body {
+      padding: 8px 12px;
+      gap: 8px;
+      height: 100dvh;
+      overflow-y: auto;
+    }
+
+    .tv-fs-exit-fab {
+      position: fixed;
+      top: max(6px, env(safe-area-inset-top));
+      right: max(10px, env(safe-area-inset-right));
+      z-index: 120;
+      display: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      color: #f8fafc;
+      font-size: 11.5px;
+      font-weight: 800;
+      backdrop-filter: blur(8px);
+    }
+
+    .tv-overlay.tv-fs-mode .tv-fs-exit-fab {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tv-overlay.tv-fs-mode .tv-giant-meta {
+      padding-right: 136px;
+    }
+
+    .tv-courts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 330px));
+      gap: 12px;
+      justify-content: start;
+      align-items: start;
+    }
+
+    @media (max-width: 640px) {
+      .tv-courts-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .tv-court-card {
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 14px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+      overflow: hidden;
+    }
+
+    .tv-court-card:hover {
+      transform: translateY(-2px);
+      border-color: #38bdf8;
+    }
+
+    .tv-court-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #7dd3fc;
+    }
+
+    .tv-live-clock {
+      font-variant-numeric: tabular-nums;
+      color: #cbd5e1;
+      font-weight: 800;
+    }
+
+    .tv-court-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.72);
+      margin-bottom: 6px;
+      overflow: hidden;
+    }
+
+    .tv-court-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .tv-court-row.serving {
+      border: 1px solid rgba(250, 204, 21, 0.7);
+      background: rgba(250, 204, 21, 0.1);
+    }
+
+    .tv-court-team {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tv-court-code {
+      font-size: 14.5px;
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tv-court-players {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tv-court-pts {
+      font-size: clamp(26px, 3vw, 38px);
+      font-weight: 900;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      min-width: 44px;
+      text-align: right;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    /* Giant single-court view */
+    .tv-giant-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+    }
+
+    .tv-giant-wrap.has-extra {
+      flex: 0 0 auto;
+      min-height: auto;
+    }
+
+    .tv-giant-wrap.has-extra .tv-giant-board {
+      flex: 0 0 auto;
+      min-height: clamp(180px, 38dvh, 340px);
+    }
+
+    .tv-giant-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      font-size: clamp(11.5px, 1.5vw, 14px);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .tv-giant-board {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    @media (max-width: 720px) and (orientation: portrait) {
+      .tv-giant-board {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .tv-giant-side {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      padding: clamp(8px, 1.8dvh, 22px) clamp(8px, 2vw, 16px);
+      border-radius: 16px;
+      background: #0f172a;
+      border: 2px solid rgba(148, 163, 184, 0.28);
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      gap: 4px;
+    }
+
+    .tv-giant-side.team-A {
+      background: linear-gradient(180deg, rgba(37, 99, 235, 0.22), #0b1325);
+      border-color: rgba(59, 130, 246, 0.65);
+    }
+
+    .tv-giant-side.team-B {
+      background: linear-gradient(180deg, rgba(234, 88, 12, 0.22), #0b1325);
+      border-color: rgba(249, 115, 22, 0.65);
+    }
+
+    .tv-giant-side.serving {
+      box-shadow: inset 0 0 0 3px rgba(250, 204, 21, 0.72);
+    }
+
+    .tv-giant-team-code {
+      font-size: clamp(16px, min(3vw, 4.2dvh), 38px);
+      font-weight: 900;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.15;
+    }
+
+    .tv-giant-players {
+      font-size: clamp(11px, min(1.8vw, 2.8dvh), 22px);
+      color: var(--text-dim);
+      font-weight: 700;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+
+    .tv-giant-score {
+      font-size: clamp(44px, min(22vw, 34dvh), 360px);
+      font-weight: 900;
+      line-height: 0.92;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.04em;
+      max-width: 100%;
+      overflow: hidden;
+      margin: auto 0;
+    }
+
+    .tv-overlay.tv-fs-mode .tv-giant-score {
+      font-size: clamp(52px, min(25vw, 44dvh), 420px);
+    }
+
+    .tv-giant-sets {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: clamp(11px, min(1.8vw, 2.6dvh), 20px);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .tv-giant-announce {
+      text-align: center;
+      padding: clamp(6px, 1.2dvh, 10px) 12px;
+      border-radius: 12px;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      color: #fef08a;
+      font-size: clamp(12.5px, min(2vw, 3.2dvh), 22px);
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* ======================== RESPONSIVE REFINEMENTS ======================== */
+    /* Tablet & Mobile (<= 768px) */
+    @media (max-width: 768px) {
+      .top-bar {
+        position: static;
+        gap: 6px;
+        padding: max(6px, env(safe-area-inset-top)) 10px 8px 10px;
+      }
+      .brand-badge {
+        width: 28px;
+        height: 28px;
+        font-size: 15px;
+      }
+      .brand-title {
+        font-size: 14px;
+      }
+      .top-controls {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+      .top-btn {
+        padding: 5px 8px;
+        font-size: 11.5px;
+        border-radius: 8px;
+      }
+      .panel {
+        padding: 10px;
+        border-radius: 14px;
+      }
+      .announce-bar {
+        padding: 8px 10px;
+        margin-bottom: 10px;
+      }
+      .announce-text {
+        font-size: 14px;
+      }
+      .tv-topbar {
+        padding: 7px 10px;
+        gap: 6px;
+      }
+      .tv-title-group {
+        font-size: 13.5px;
+      }
+      .tv-actions {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+      .tv-body {
+        padding: 8px 10px;
+        gap: 8px;
+      }
+      .bwf-table td.player-col,
+      .bwf-table th.player-col {
+        min-width: 86px;
+        max-width: 112px;
+        font-size: 11.5px;
+      }
+      .modal-card {
+        padding: 14px;
+        border-radius: 14px;
+      }
+    }
+
+    /* Small Phones (<= 560px) */
+    @media (max-width: 560px) {
+      .scoreboard-grid {
+        gap: 8px;
+      }
+      .score-card {
+        padding: 10px 8px;
+        gap: 6px;
+        border-radius: 14px;
+      }
+      .side-tag {
+        font-size: 9.5px;
+      }
+      .team-code {
+        font-size: 15px;
+      }
+      .team-players {
+        font-size: 11.5px;
+      }
+      .games-won-badge {
+        min-width: 38px;
+        padding: 3px 5px;
+      }
+      .games-won-badge span:first-child {
+        font-size: 8.5px;
+      }
+      .games-won-badge span:last-child {
+        font-size: 16px;
+      }
+      .serve-indicator {
+        font-size: 10.5px;
+        padding: 3px 7px;
+        min-height: 22px;
+      }
+      .big-score-btn {
+        padding: 10px 6px;
+        border-radius: 11px;
+      }
+      .score-number {
+        font-size: clamp(38px, 12vw, 60px);
+      }
+      .score-sub {
+        font-size: 10.5px;
+      }
+      .act-btn {
+        padding: 8px 6px;
+        font-size: 11.5px;
+      }
+      .court-chip-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .interval-clock {
+        font-size: 19px;
+      }
+    }
+
+    /* Very Narrow Screens (<= 380px) */
+    @media (max-width: 380px) {
+      .meta-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .score-card-top {
+        flex-wrap: wrap;
+      }
+      .tv-court-pts {
+        font-size: 34px;
+        min-width: 48px;
+      }
+    }
+
+    /* TV Portrait on Mobile */
+    @media (max-width: 720px) and (orientation: portrait) {
+      .tv-giant-score {
+        font-size: clamp(48px, min(26vw, 22dvh), 160px);
+      }
+      .tv-overlay.tv-fs-mode .tv-giant-score {
+        font-size: clamp(54px, min(28vw, 26dvh), 190px);
+      }
+    }
+
+    /* Compact Landscape (Phones rotated horizontally / short desktop windows) */
+    @media (max-height: 540px) {
+      .top-bar {
+        position: static;
+      }
+      .tv-topbar {
+        padding: 6px 10px;
+      }
+      .tv-body {
+        padding: 6px 10px;
+        gap: 6px;
+      }
+      .tv-giant-wrap {
+        gap: 6px;
+      }
+      .tv-giant-meta {
+        padding: 4px 10px;
+        font-size: 11.5px;
+      }
+      .tv-giant-side {
+        padding: 6px 10px;
+        border-radius: 12px;
+      }
+      .tv-giant-score {
+        font-size: clamp(40px, min(20vw, 34dvh), 180px);
+      }
+      .tv-overlay.tv-fs-mode .tv-giant-score {
+        font-size: clamp(52px, min(24vw, 46dvh), 220px);
+      }
+      .tv-giant-announce {
+        padding: 4px 10px;
+        font-size: 12.5px;
+      }
+    }
+
+    .tv-empty-box {
+      padding: 28px 18px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-dim);
+    }
+
+    .tv-connect-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .tv-connect-form {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tv-code-input {
+      width: 120px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: #0f172a;
+      border: 1px solid var(--border-strong);
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    /* ======================== TOAST ======================== */
+    .toast-box {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 150;
+      max-width: min(92vw, 520px);
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.48);
+      color: #f8fafc;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      text-align: center;
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ======================== PRINT VIEW ======================== */
+    #printArea {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+      body {
+        background: #fff !important;
+        color: #000 !important;
+      }
+      .top-bar, .interval-banner, .app-shell, .modal-backdrop, .tv-overlay, .toast-box {
+        display: none !important;
+      }
+      #printArea {
+        display: block !important;
+        font-family: Arial, Helvetica, sans-serif;
+        color: #000;
+      }
+      .print-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 2px solid #000;
+        padding-bottom: 6px;
+        margin-bottom: 8px;
+      }
+      .print-meta {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        font-size: 11px;
+        margin-bottom: 10px;
+      }
+      .print-game-title {
+        font-size: 12px;
+        font-weight: 700;
+        margin: 8px 0 3px;
+      }
+      .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 10px;
+        table-layout: fixed;
+      }
+      .print-table th, .print-table td {
+        border: 1px solid #333;
+        text-align: center;
+        padding: 2px 1px;
+        height: 18px;
+      }
+      .print-table td.p-name {
+        width: 125px;
+        text-align: left;
+        padding-left: 4px;
+        font-weight: 700;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      .print-sigs {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 24px;
+        margin-top: 16px;
+        font-size: 11px;
+      }
+      .print-sig-line {
+        border-top: 1px solid #000;
+        padding-top: 4px;
+        margin-top: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================== TOP BAR ======================== -->
+  <header class="top-bar">
+    <div class="brand-group">
+      <div class="brand-badge" aria-hidden="true">🏸</div>
+      <div class="brand-title">Badminton Spielbericht</div>
+      <span id="modePill" class="mode-pill">Doppel</span>
+      <span class="version-pill">v1.3.2</span>
+    </div>
+
+    <div class="top-controls">
+      <button id="btnLiveStatus" class="top-btn live-warn" onclick="openLiveModal()" title="Live-Übertragung konfigurieren">
+        <span class="live-dot"></span>
+        <span id="liveStatusLabel">Feld 1 · Lokal</span>
+      </button>
+      <button id="btnTimer" class="top-btn" onclick="toggleMatchTimer()" title="Spielzeit starten / pausieren">
+        ⏱ <span id="timerDisplay">00:00</span>
+      </button>
+      <button class="top-btn" onclick="openTvOverlay()">📺 Live-Anzeige</button>
+      <button id="btnMainFullscreen" class="top-btn" onclick="toggleFullscreen(false)">⛶ Vollbild</button>
+      <button class="top-btn" onclick="openArchiveModal()">📂 Archiv <span id="archiveCountBadge" class="badge-count">0</span></button>
+      <button class="top-btn" onclick="openEditSettingsModal()">🛠 Einstellungen</button>
+      <button class="top-btn" onclick="printScoreSheet()">🖨 Drucken</button>
+      <button class="top-btn primary" onclick="openNewMatchModal()">＋ Neues Spiel</button>
+    </div>
+  </header>
+
+  <!-- ======================== INTERVAL COUNTDOWN BANNER ======================== -->
+  <div id="intervalBanner" class="interval-banner" role="status" aria-live="polite">
+    <div class="interval-info">
+      <span id="intervalLabel">Pause</span>
+      <span id="intervalClock" class="interval-clock">01:00</span>
+    </div>
+    <div class="interval-actions">
+      <button id="btnIntervalPause" class="interval-btn" onclick="toggleIntervalPause()">⏸ Pause</button>
+      <button class="interval-btn" onclick="extendInterval(30)">+30s</button>
+      <button id="btnIntervalContinue" class="interval-btn strong" onclick="closeInterval(true)">✓ Weiter spielen</button>
+    </div>
+  </div>
+
+  <!-- ======================== MAIN APP WORKSPACE ======================== -->
+  <main class="app-shell">
+    <!-- TOP SECTION: SCORE LEFT | COURT CENTER | SCORE RIGHT -->
+    <section class="panel">
+      <div class="announce-bar">
+        <div id="announceText" class="announce-text">0 beide – Spiel!</div>
+        <div id="setPillsRow" class="set-pills-row"></div>
+      </div>
+
+      <div class="scoreboard-grid">
+        <!-- LEFT SIDE CARD -->
+        <div id="leftScoreCard" class="score-card team-A">
+          <div class="score-card-top">
+            <div class="team-meta">
+              <div class="side-tag">Linke Spielfeldseite</div>
+              <div id="leftTeamCode" class="team-code">Team A</div>
+              <div id="leftTeamPlayers" class="team-players">Spieler A1 / Spieler A2</div>
+            </div>
+            <div class="games-won-badge">
+              <span>Sätze</span>
+              <span id="leftGamesWon">0</span>
+            </div>
+          </div>
+          <div id="leftServeBadge" class="serve-indicator">🏸 Aufschlag</div>
+          <button id="btnScoreLeft" class="big-score-btn" onclick="scorePointBySide('left')">
+            <span id="leftScoreNum" class="score-number">0</span>
+            <span class="score-sub">＋ 1 Punkt</span>
+          </button>
+        </div>
+
+        <!-- CENTER: INTERACTIVE COURT DIAGRAM -->
+        <div class="court-wrap">
+          <div id="courtSvgContainer"></div>
+          <div class="court-legend">
+            <span><strong>S</strong> = Aufschläger · <strong>R</strong> = Rückschläger</span>
+            <span id="courtStatusHint">Gerade Punktzahl → rechtes Aufschlagfeld</span>
+          </div>
+        </div>
+
+        <!-- RIGHT SIDE CARD -->
+        <div id="rightScoreCard" class="score-card team-B">
+          <div class="score-card-top">
+            <div class="team-meta">
+              <div class="side-tag">Rechte Spielfeldseite</div>
+              <div id="rightTeamCode" class="team-code">Team B</div>
+              <div id="rightTeamPlayers" class="team-players">Spieler B1 / Spieler B2</div>
+            </div>
+            <div class="games-won-badge">
+              <span>Sätze</span>
+              <span id="rightGamesWon">0</span>
+            </div>
+          </div>
+          <div id="rightServeBadge" class="serve-indicator hidden">🏸 Aufschlag</div>
+          <button id="btnScoreRight" class="big-score-btn" onclick="scorePointBySide('right')">
+            <span id="rightScoreNum" class="score-number">0</span>
+            <span class="score-sub">＋ 1 Punkt</span>
+          </button>
+        </div>
+      </div>
+
+      <button id="btnNextGame" class="next-game-cta" onclick="startNextGame()">▶ Nächsten Satz starten</button>
+
+      <!-- ACTION CONTROLS -->
+      <div class="actions-grid">
+        <button class="act-btn" onclick="undoLastAction()">↩ Rückgängig</button>
+        <button class="act-btn" onclick="openSetServeModal(false)">🎯 Aufschlag</button>
+        <button class="act-btn" onclick="swapSidesManual()">⇄ Seitenwechsel</button>
+        <button class="act-btn" onclick="recordLet()">🔄 Let</button>
+        <button class="act-btn warn-card" onclick="openEventModal('warning')">🟨 Gelb (W)</button>
+        <button class="act-btn fault-card" onclick="openEventModal('fault')">🟥 Rot (F)</button>
+        <button class="act-btn black-card" onclick="openEventModal('disqualified')">⬛ Schwarz (D)</button>
+        <button class="act-btn" onclick="openEventModal('injury')">🚑 Verletzung (I)</button>
+      </div>
+    </section>
+
+    <!-- BOTTOM FULL-WIDTH SECTION: OFFICIAL SCORESHEET & META -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Offizieller Spielberichtsbogen</div>
+        <span id="matchResultSummary" class="set-pill">Satz 1 läuft</span>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-field">
+          <label for="metaTurnier">Turnier / Liga</label>
+          <input id="metaTurnier" type="text" placeholder="z. B. Vereinsmeisterschaft" oninput="updateMetaField('turnier', this.value)">
+        </div>
+        <div class="meta-field">
+          <label for="metaSpielNr">Spiel-Nr.</label>
+          <input id="metaSpielNr" type="text" placeholder="z. B. HD 1" oninput="updateMetaField('spielNr', this.value)">
+        </div>
+        <div class="meta-field">
+          <label for="metaFeldNr">Feld</label>
+          <input id="metaFeldNr" type="text" placeholder="Feld 1" oninput="updateMetaField('feldNr', this.value)">
+        </div>
+        <div class="meta-field">
+          <label for="metaDatum">Datum</label>
+          <input id="metaDatum" type="text" placeholder="TT.MM.JJJJ" oninput="updateMetaField('datum', this.value)">
+        </div>
+        <div class="meta-field">
+          <label for="metaBeginn">Beginn</label>
+          <input id="metaBeginn" type="text" placeholder="HH:MM" oninput="updateMetaField('beginn', this.value)">
+        </div>
+        <div class="meta-field">
+          <label for="metaEnde">Ende</label>
+          <input id="metaEnde" type="text" placeholder="HH:MM" oninput="updateMetaField('ende', this.value)">
+        </div>
+        <div class="meta-field">
+          <label for="metaSchiedsrichter">Schiedsrichter</label>
+          <input id="metaSchiedsrichter" type="text" placeholder="Name" oninput="updateMetaField('schiedsrichter', this.value)">
+        </div>
+        <div class="meta-field">
+          <label for="metaAufschlagrichter">Aufschlagrichter</label>
+          <input id="metaAufschlagrichter" type="text" placeholder="Name" oninput="updateMetaField('aufschlagrichter', this.value)">
+        </div>
+      </div>
+
+      <div class="sheet-tabs">
+        <button id="tabGame1" class="sheet-tab active" onclick="selectSheetTab(1)">Satz 1</button>
+        <button id="tabGame2" class="sheet-tab" onclick="selectSheetTab(2)">Satz 2</button>
+        <button id="tabGame3" class="sheet-tab" onclick="selectSheetTab(3)">Satz 3</button>
+      </div>
+
+      <div id="scoreSheetContainer" class="sheet-scroll"></div>
+      <div id="eventLogBox" class="event-log-box"></div>
+    </section>
+  </main>
+
+  <!-- ======================== MODAL: NEUES SPIEL ======================== -->
+  <div id="newMatchModal" class="modal-backdrop" onclick="if(event.target===this) closeNewMatchModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">＋ Neues Spiel anlegen</div>
+        <button class="modal-close" onclick="closeNewMatchModal()">✕</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-row">
+          <label for="newMode">Disziplin</label>
+          <select id="newMode" onchange="toggleNewMatchDoublesFields()">
+            <option value="doubles">Doppel / Mixed</option>
+            <option value="singles">Einzel</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <label for="newFeld">Feld</label>
+          <input id="newFeld" type="text" value="Feld 1">
+        </div>
+        <div class="field-row">
+          <label for="newTurnier">Turnier / Liga</label>
+          <input id="newTurnier" type="text" placeholder="Turniername">
+        </div>
+        <div class="field-row">
+          <label for="newSpielNr">Spiel-Nr.</label>
+          <input id="newSpielNr" type="text" placeholder="z. B. 1">
+        </div>
+        <div class="field-row">
+          <label for="newSchiedsrichter">Schiedsrichter</label>
+          <input id="newSchiedsrichter" type="text" placeholder="Name">
+        </div>
+        <div class="field-row">
+          <label for="newAufschlagrichter">Aufschlagrichter</label>
+          <input id="newAufschlagrichter" type="text" placeholder="Name">
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-row">
+          <label for="newTeamA">Team A (Kürzel / Verein)</label>
+          <input id="newTeamA" type="text" value="Team A">
+        </div>
+        <div class="field-row">
+          <label for="newTeamB">Team B (Kürzel / Verein)</label>
+          <input id="newTeamB" type="text" value="Team B">
+        </div>
+        <div class="field-row">
+          <label for="newA1">Spieler A1</label>
+          <input id="newA1" type="text" value="Spieler A1">
+        </div>
+        <div class="field-row">
+          <label for="newB1">Spieler B1</label>
+          <input id="newB1" type="text" value="Spieler B1">
+        </div>
+        <div class="field-row new-doubles-only">
+          <label for="newA2">Spieler A2</label>
+          <input id="newA2" type="text" value="Spieler A2">
+        </div>
+        <div class="field-row new-doubles-only">
+          <label for="newB2">Spieler B2</label>
+          <input id="newB2" type="text" value="Spieler B2">
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-row">
+          <label for="newTeamASide">Seite Team A</label>
+          <select id="newTeamASide">
+            <option value="left">Linke Seite</option>
+            <option value="right">Rechte Seite</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <label for="newFirstServe">Erster Aufschlag</label>
+          <select id="newFirstServe">
+            <option value="A">Team A schlägt auf</option>
+            <option value="B">Team B schlägt auf</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeNewMatchModal()">Abbrechen</button>
+        <button class="btn-primary" onclick="confirmNewMatch()">Spiel starten</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== MODAL: EINSTELLUNGEN ======================== -->
+  <div id="editSettingsModal" class="modal-backdrop" onclick="if(event.target===this) closeEditSettingsModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">🛠 Spieleinstellungen bearbeiten</div>
+        <button class="modal-close" onclick="closeEditSettingsModal()">✕</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-row">
+          <label for="editTeamA">Team A</label>
+          <input id="editTeamA" type="text">
+        </div>
+        <div class="field-row">
+          <label for="editTeamB">Team B</label>
+          <input id="editTeamB" type="text">
+        </div>
+        <div class="field-row">
+          <label for="editA1">Spieler A1</label>
+          <input id="editA1" type="text">
+        </div>
+        <div class="field-row">
+          <label for="editB1">Spieler B1</label>
+          <input id="editB1" type="text">
+        </div>
+        <div id="editA2Row" class="field-row">
+          <label for="editA2">Spieler A2</label>
+          <input id="editA2" type="text">
+        </div>
+        <div id="editB2Row" class="field-row">
+          <label for="editB2">Spieler B2</label>
+          <input id="editB2" type="text">
+        </div>
+        <div class="field-row">
+          <label for="editTeamASide">Seite Team A</label>
+          <select id="editTeamASide">
+            <option value="left">Linke Seite</option>
+            <option value="right">Rechte Seite</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <label for="editFeldNr">Feld</label>
+          <input id="editFeldNr" type="text">
+        </div>
+        <div class="field-row">
+          <label for="editTurnier">Turnier</label>
+          <input id="editTurnier" type="text">
+        </div>
+        <div class="field-row">
+          <label for="editSpielNr">Spiel-Nr.</label>
+          <input id="editSpielNr" type="text">
+        </div>
+        <div class="field-row">
+          <label for="editDatum">Datum</label>
+          <input id="editDatum" type="text">
+        </div>
+        <div class="field-row">
+          <label for="editBeginn">Beginn</label>
+          <input id="editBeginn" type="text" placeholder="HH:MM">
+        </div>
+        <div class="field-row">
+          <label for="editSchiedsrichter">Schiedsrichter</label>
+          <input id="editSchiedsrichter" type="text" placeholder="Name">
+        </div>
+        <div class="field-row">
+          <label for="editAufschlagrichter">Aufschlagrichter</label>
+          <input id="editAufschlagrichter" type="text" placeholder="Name">
+        </div>
+      </div>
+
+      <!-- Spiel vorzeitig beenden -->
+      <div style="margin-top:12px;padding:12px;border-radius:12px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.35);">
+        <div style="font-size:12.5px;font-weight:900;color:#fca5a5;margin-bottom:8px;">🏁 Spiel vorzeitig beenden</div>
+        <div class="form-grid">
+          <div class="field-row" style="margin-bottom:6px;">
+            <label for="finishWinnerSelect">Sieger (optional)</label>
+            <select id="finishWinnerSelect"></select>
+          </div>
+          <div class="field-row" style="margin-bottom:6px;">
+            <label for="finishReasonSelect">Grund (optional)</label>
+            <select id="finishReasonSelect">
+              <option value="Manuell beendet">Manuell beendet</option>
+              <option value="Aufgabe / Verletzung">Aufgabe / Verletzung</option>
+              <option value="Nichtantritt (w.o.)">Nichtantritt (w.o.)</option>
+              <option value="Abbruch">Abbruch</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:4px;">
+          <span id="finishMatchHint" style="font-size:11.5px;color:var(--text-muted);">Beendet das Spiel sofort, stoppt die Zeit und speichert im Archiv.</span>
+          <button id="btnFinishMatch" class="btn-danger" onclick="finishMatchManually()">🏁 Spiel beenden</button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeEditSettingsModal()">Abbrechen</button>
+        <button class="btn-primary" onclick="saveEditSettings()">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== MODAL: AUFSCHLAG & POSITION ======================== -->
+  <div id="serveModal" class="modal-backdrop" onclick="if(event.target===this) closeServeModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div id="serveModalTitle" class="modal-title">🎯 Aufschlag & Rückschlag festlegen</div>
+        <button class="modal-close" onclick="closeServeModal()">✕</button>
+      </div>
+
+      <div class="field-row">
+        <label for="serveTeamSelect">Aufschlagendes Team</label>
+        <select id="serveTeamSelect" onchange="populateServePlayersSelect()"></select>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-row">
+          <label for="serverPlayerSelect">Aufschläger (S)</label>
+          <select id="serverPlayerSelect"></select>
+        </div>
+        <div class="field-row">
+          <label for="receiverPlayerSelect">Rückschläger (R)</label>
+          <select id="receiverPlayerSelect"></select>
+        </div>
+      </div>
+
+      <div class="field-row" id="serveSwapSidesRow">
+        <label style="display:flex;align-items:center;gap:8px;text-transform:none;font-size:13px;color:var(--text-main);">
+          <input id="serveSwapSidesCheck" type="checkbox" style="width:auto;">
+          Seitenwechsel für den neuen Satz durchführen (BWF-Standard)
+        </label>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeServeModal()">Abbrechen</button>
+        <button class="btn-primary" onclick="applyServeModal()">Übernehmen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== MODAL: EREIGNIS / KARTEN ======================== -->
+  <div id="eventModal" class="modal-backdrop" onclick="if(event.target===this) closeEventModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div id="eventModalTitle" class="modal-title">Verwarnung / Ereignis</div>
+        <button class="modal-close" onclick="closeEventModal()">✕</button>
+      </div>
+
+      <div id="eventModalDesc" class="status-box"></div>
+
+      <div class="field-row">
+        <label for="eventPlayerSelect">Betroffener Spieler</label>
+        <select id="eventPlayerSelect"></select>
+      </div>
+
+      <div class="field-row">
+        <label for="eventNoteInput">Bemerkung (optional)</label>
+        <input id="eventNoteInput" type="text" placeholder="z. B. Verzögerung, Schlägerwurf …">
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeEventModal()">Abbrechen</button>
+        <button id="eventConfirmBtn" class="btn-primary" onclick="confirmPendingEvent()">Eintragen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== MODAL: LIVE-SYNC ======================== -->
+  <div id="liveModal" class="modal-backdrop" onclick="if(event.target===this) closeLiveModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">📡 Live-Übertragung & Feld-Auswahl</div>
+        <button class="modal-close" onclick="closeLiveModal()">✕</button>
+      </div>
+
+      <div id="liveDiagnosticBox" class="status-box">Initialisiere Live-Sync…</div>
+
+      <div class="field-row">
+        <label>Feld auswählen (Standard: Feld 1 – Feld 8)</label>
+        <div id="liveCourtChips" class="court-chip-grid"></div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-row">
+          <label for="liveCustomCourtInput">Eigenes Feld / Name</label>
+          <input id="liveCustomCourtInput" type="text" placeholder="z. B. Feld 9 oder Center Court">
+        </div>
+        <div class="field-row" style="justify-content:flex-end;">
+          <button class="btn-secondary" style="height:39px;" onclick="applyCustomCourtName()">Feld übernehmen</button>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label>Zuschauer-Link für dieses Feld</label>
+        <div style="display:flex;gap:8px;">
+          <input id="liveShareUrlInput" type="text" readonly>
+          <button class="btn-primary" onclick="copyShareLink()">Kopieren</button>
+        </div>
+      </div>
+
+      <div id="p2pHostInfoBox" class="status-box" style="display:none;"></div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <button id="btnToggleBroadcast" class="btn-success" onclick="toggleLiveBroadcast()">Live-Sendung: AN</button>
+        <button class="btn-danger" onclick="clearMyLiveCourt()">Feld aus Live-Anzeige entfernen</button>
+        <button class="btn-secondary" onclick="closeLiveModal(); openTvOverlay();">📺 Live-Anzeige öffnen</button>
+      </div>
+
+      <!-- Optional Firebase Config Setup for Netlify / local index.html -->
+      <details style="border-top:1px solid var(--border-subtle);padding-top:10px;">
+        <summary style="cursor:pointer;font-size:12.5px;font-weight:800;color:#93c5fd;">
+          ⚙️ Cloud-Verbindung (Firebase) konfigurieren (nur nötig bei Netlify / lokal)
+        </summary>
+        <div style="margin-top:8px;">
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">
+            Auf <strong>Firebase Hosting</strong> (z. B. <code>bmte-sf.web.app</code>) lädt die Konfiguration automatisch.
+            Bei Netlify oder lokalem Start können Sie hier Ihr <code>firebaseConfig</code>-Objekt aus der Firebase Console einfügen:
+          </div>
+          <div class="field-row">
+            <textarea id="firebaseConfigInput" placeholder='{"apiKey":"...","authDomain":"bmte-sf.firebaseapp.com","projectId":"bmte-sf","appId":"..."}'></textarea>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-primary" onclick="saveManualFirebaseConfig()">Cloud-Konfiguration speichern & verbinden</button>
+            <button class="btn-secondary" onclick="clearManualFirebaseConfig()">Zurücksetzen</button>
+          </div>
+        </div>
+      </details>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeLiveModal()">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== MODAL: ARCHIV ======================== -->
+  <div id="archiveModal" class="modal-backdrop" onclick="if(event.target===this) closeArchiveModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">📂 Spiel-Archiv</div>
+        <button class="modal-close" onclick="closeArchiveModal()">✕</button>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <button class="btn-primary" onclick="archiveCurrentMatch(false)">💾 Aktuelles Spiel speichern</button>
+        <button id="btnClearAllArchive" class="btn-danger" onclick="clearOwnArchive()">🗑 Eigene Einträge löschen</button>
+      </div>
+
+      <div id="archiveListContainer"></div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeArchiveModal()">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== TV / LIVE-ANZEIGE OVERLAY ======================== -->
+  <div id="tvOverlay" class="tv-overlay" aria-hidden="true">
+    <button class="tv-fs-exit-fab" onclick="toggleFullscreen(true)">✕ Vollbild beenden</button>
+
+    <div class="tv-topbar">
+      <div class="tv-title-group">
+        <span>📺 Live-Anzeige</span>
+        <span id="tvTitleText" style="color:#7dd3fc;">Alle aktiven Felder</span>
+      </div>
+      <div class="tv-actions">
+        <button id="btnTvAllCourts" class="top-btn" onclick="selectTvCourt('')" style="display:none;">← Alle Felder</button>
+        <button id="btnTvToggleDiag" class="top-btn" onclick="toggleTvCourtDiagram()" style="display:none;">🏟 Spielfeld</button>
+        <button id="btnTvToggleSheet" class="top-btn" onclick="toggleTvScoreSheet()" style="display:none;">📋 Bogen</button>
+        <button id="btnTvShare" class="top-btn" onclick="copyCurrentTvShareLink()" style="display:none;">🔗 Link</button>
+        <button id="btnTvFullscreen" class="top-btn primary" onclick="toggleFullscreen(true)">⛶ Vollbild</button>
+        <button class="top-btn" onclick="handleTvBackAction()">✕ Schließen</button>
+      </div>
+    </div>
+
+    <div id="tvBody" class="tv-body"></div>
+  </div>
+
+  <!-- ======================== PRINT CONTAINER ======================== -->
+  <div id="printArea"></div>
+
+  <!-- ======================== TOAST ======================== -->
+  <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
+
+  <!-- Optional PeerJS for P2P fallback when Cloud isn't configured -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+
+  <!-- ======================== CORE APPLICATION SCRIPT ======================== -->
+  <script>
+    'use strict';
+
+    /* =========================================================================
+       1. KONSTANTEN & GLOBALER ZUSTAND
+       ========================================================================= */
+    const APP_VERSION = '1.3.2';
+    const PRESET_COURTS = ['Feld 1', 'Feld 2', 'Feld 3', 'Feld 4', 'Feld 5', 'Feld 6', 'Feld 7', 'Feld 8'];
+    const P2P_PREFIX = 'bwf-spielbericht-v12-';
+    const STORAGE_SESSION_KEY = 'bwf_spielbericht_session_v12';
+    const STORAGE_ARCHIVE_KEY = 'bwf_spielbericht_archive_v12';
+    const STORAGE_DEVICE_ID_KEY = 'bwf_spielbericht_device_id_v1';
+    const STORAGE_FIREBASE_CFG_KEY = 'bwf_spielbericht_firebase_cfg_v1';
+
+    function loadOrCreateLocalDeviceId() {
+      try {
+        const existing = localStorage.getItem(STORAGE_DEVICE_ID_KEY);
+        if (existing) return existing;
+        const created = 'dev_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+        localStorage.setItem(STORAGE_DEVICE_ID_KEY, created);
+        return created;
+      } catch (err) {
+        return 'dev_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+      }
+    }
+    const localDeviceId = loadOrCreateLocalDeviceId();
+
+    // URL-Parameter auslesen (nur explizite Zuschauer-Links öffnen Live-Anzeige!)
+    let initialLiveCourtParam = '';
+    let initialRoomParam = '';
+    try {
+      const urlParams = new URLSearchParams(window.location.search || '');
+      initialLiveCourtParam = (urlParams.get('live') || '').trim();
+      initialRoomParam = (urlParams.get('room') || '').trim().toUpperCase();
+    } catch (_) {}
+
+    // Spielzustand
+    let state = null;
+    let historyStack = [];
+    let activeSheetTab = 1;
+
+    // Timer
+    let matchSeconds = 0;
+    let matchTimerRunning = false;
+    let matchTimerHandle = null;
+
+    // Pausen-Timer (60s bei 11, 120s Satzpause)
+    let intervalSecondsLeft = 0;
+    let intervalBaseLabel = '';
+    let intervalRunning = false;
+    let intervalHandle = null;
+    let intervalIsBetweenGames = false;
+
+    // Live-Sync & Multi-Feld
+    let liveCourtName = 'Feld 1';
+    let liveBroadcastEnabled = true;
+    let cloudConnected = false;
+    let cloudInitDone = false;
+    let cloudUserId = '';
+    let liveCourtsMap = {};
+    let archiveRecords = [];
+    let hasUserInteractedLocally = false;
+    let hasOwnActiveMatch = false;
+    let lastLiveErrorMsg = '';
+    let lastLiveErrorTime = 0;
+    let localBroadcastChannel = null;
+    let metaSyncDebounceHandle = null;
+
+    // PeerJS P2P Fallback
+    let p2pPeer = null;
+    let p2pHostCode = '';
+    let p2pHostConnections = [];
+    let p2pClientConn = null;
+    let p2pConnectedRoom = '';
+    let p2pClientStatus = '';
+
+    // TV-Overlay Zustand
+    let tvOverlayOpen = false;
+    let tvSelectedCourtId = '';
+    let tvShowCourtDiagram = false;
+    let tvShowScoreSheet = false;
+    let tvPseudoFullscreen = false;
+    let tvClockHandle = null;
+
+    // Modal Hilfszustände
+    let pendingEventType = '';
+    let serveModalState = { isNewGameTransition: false, targetGame: 1 };
+    let confirmDeleteArchiveId = null;
+    let confirmClearAllArchive = false;
+    let confirmFinishMatch = false;
+    let toastHandle = null;
+
+    /* =========================================================================
+       2. HILFSFUNKTIONEN (ZEIT, ID, ESCAPE, TOAST)
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getFormattedDateDE() {
+      const d = new Date();
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      return `${dd}.${mm}.${d.getFullYear()}`;
+    }
+
+    function getFormattedTimeDE() {
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mi = String(d.getMinutes()).padStart(2, '0');
+      return `${hh}:${mi}`;
+    }
+
+    function formatDuration(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function computeLiveCourtSeconds(courtEntry) {
+      if (!courtEntry) return 0;
+      const baseSec = Math.max(0, Math.floor(Number(courtEntry.matchSeconds) || 0));
+      const isRunning = Boolean(courtEntry.timerRunning) && !(courtEntry.state && courtEntry.state.matchOver);
+      if (!isRunning) return baseSec;
+      const syncedAt = Number(courtEntry.timerSyncedAt || courtEntry.updatedAt) || Date.now();
+      const elapsed = Math.max(0, Math.floor((Date.now() - syncedAt) / 1000));
+      return baseSec + elapsed;
+    }
+
+    function sanitizeCourtDocId(label) {
+      const clean = String(label || 'feld_1')
+        .trim()
+        .toLowerCase()
+        .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+      return clean || 'feld_1';
+    }
+
+    function normalizeCourtLabel(raw) {
+      const val = String(raw || '').trim();
+      if (!val) return liveCourtName;
+      return /^\d+$/.test(val) ? `Feld ${val}` : val;
+    }
+
+    function getEffectiveDeviceId() {
+      return cloudUserId || localDeviceId;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBox');
+      if (!el) return;
+      el.textContent = String(msg || '');
+      el.classList.add('show');
+      if (toastHandle) clearTimeout(toastHandle);
+      toastHandle = setTimeout(() => {
+        el.classList.remove('show');
+      }, 3600);
+    }
+
+    function createEmptyGameRecord(gameNum, serverTeam, serverIdx, receiverTeam, receiverIdx, sides) {
+      return {
+        gameNum,
+        scoreA: 0,
+        scoreB: 0,
+        winner: null,
+        startServer: { team: serverTeam, playerIdx: serverIdx },
+        startReceiver: { team: receiverTeam, playerIdx: receiverIdx },
+        initialSides: { left: sides.left, right: sides.right },
+        events: [] // { type:'point'|'warning'|'fault'|'disqualified'|'injury'|'let', team, playerIdx, scoreA, scoreB, note, time }
+      };
+    }
+
+    function createInitialState(opts = {}) {
+      const mode = opts.mode === 'singles' ? 'singles' : 'doubles';
+      const teamASide = opts.teamASide === 'right' ? 'right' : 'left';
+      const sides = teamASide === 'left' ? { left: 'A', right: 'B' } : { left: 'B', right: 'A' };
+      const firstServe = opts.firstServe === 'B' ? 'B' : 'A';
+      const firstRecv = firstServe === 'A' ? 'B' : 'A';
+      const playersA = mode === 'singles'
+        ? [opts.a1 || 'Spieler A1']
+        : [opts.a1 || 'Spieler A1', opts.a2 || 'Spieler A2'];
+      const playersB = mode === 'singles'
+        ? [opts.b1 || 'Spieler B1']
+        : [opts.b1 || 'Spieler B1', opts.b2 || 'Spieler B2'];
+
+      const st = {
+        matchId: 'm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+        ownerUid: getEffectiveDeviceId(),
+        mode,
+        teams: {
+          A: {
+            code: opts.teamA || 'Team A',
+            players: playersA,
+            gamesWon: 0,
+            courtPos: { right: 0, left: mode === 'doubles' ? 1 : 0 }
+          },
+          B: {
+            code: opts.teamB || 'Team B',
+            players: playersB,
+            gamesWon: 0,
+            courtPos: { right: 0, left: mode === 'doubles' ? 1 : 0 }
+          }
+        },
+        sides,
+        currentGame: 1,
+        score: { A: 0, B: 0 },
+        servingTeam: firstServe,
+        serverIdx: 0,
+        receiverIdx: 0,
+        interval11Done: false,
+        game3SwitchedAt11: false,
+        gameOver: false,
+        matchOver: false,
+        winner: null,
+        lastEvent: null,
+        games: {
+          1: createEmptyGameRecord(1, firstServe, 0, firstRecv, 0, sides),
+          2: null,
+          3: null
+        },
+        meta: {
+          turnier: opts.turnier || '',
+          spielNr: opts.spielNr || '',
+          feldNr: opts.feldNr || liveCourtName || 'Feld 1',
+          datum: opts.datum || getFormattedDateDE(),
+          beginn: opts.beginn || getFormattedTimeDE(),
+          ende: '',
+          schiedsrichter: opts.schiedsrichter || '',
+          aufschlagrichter: opts.aufschlagrichter || ''
+        }
+      };
+      return st;
+    }
+
+    function ensureMeta() {
+      if (!state) state = createInitialState();
+      if (!state.meta) {
+        state.meta = {
+          turnier: '', spielNr: '', feldNr: liveCourtName,
+          datum: getFormattedDateDE(), beginn: getFormattedTimeDE(), ende: '',
+          schiedsrichter: '', aufschlagrichter: ''
+        };
+      }
+      if (typeof state.meta.schiedsrichter !== 'string') state.meta.schiedsrichter = '';
+      if (typeof state.meta.aufschlagrichter !== 'string') state.meta.aufschlagrichter = '';
+      if (!state.ownerUid) state.ownerUid = getEffectiveDeviceId();
+    }
+
+    function hasMatchActivity(st) {
+      if (!st || !st.score || !st.teams) return false;
+      if ((st.score.A || 0) > 0 || (st.score.B || 0) > 0) return true;
+      if ((st.currentGame || 1) > 1) return true;
+      if (st.teams.A.gamesWon > 0 || st.teams.B.gamesWon > 0) return true;
+      if (st.games && st.games[1] && Array.isArray(st.games[1].events) && st.games[1].events.length > 0) return true;
+      return false;
+    }
+
+    function isMatchOwnedByThisDevice(st) {
+      if (!st || !st.ownerUid) return true;
+      return st.ownerUid === localDeviceId || (cloudUserId && st.ownerUid === cloudUserId);
+    }
+
+    function isCourtOwnedByOther(courtNameOrId) {
+      const cid = sanitizeCourtDocId(courtNameOrId);
+      const entry = liveCourtsMap[cid];
+      if (!entry || !entry.controllerUid) return false;
+      const myUid = getEffectiveDeviceId();
+      if (entry.controllerUid === myUid || entry.controllerUid === localDeviceId || (cloudUserId && entry.controllerUid === cloudUserId)) {
+        return false;
+      }
+      // Falls Eintrag älter als 6 Stunden ist, als frei behandeln
+      const ageMs = Date.now() - (Number(entry.updatedAt) || 0);
+      if (ageMs > 6 * 60 * 60 * 1000) return false;
+      return true;
+    }
+
+    function claimOwnCourtIfNeeded(silent = false) {
+      if (isCourtOwnedByOther(liveCourtName)) {
+        if (!silent) {
+          showToast(`${liveCourtName} wird bereits von einem anderen Gerät gesteuert – bitte im Live-Menü ein freies Feld wählen.`);
+        }
+        return false;
+      }
+      hasUserInteractedLocally = true;
+      hasOwnActiveMatch = true;
+      ensureMeta();
+      state.ownerUid = getEffectiveDeviceId();
+      return true;
+    }
+
+    /* =========================================================================
+       3. LOKALE SPEICHERUNG, ARCHIV & LIVE-SYNC
+       ========================================================================= */
+    function buildSessionPayload() {
+      return {
+        state,
+        matchSeconds,
+        activeSheetTab,
+        liveCourtName,
+        liveBroadcastEnabled,
+        hasOwnActiveMatch
+      };
+    }
+
+    function saveLocalSessionOnly() {
+      ensureMeta();
+      if (!isMatchOwnedByThisDevice(state)) return null;
+      const sessionPayload = buildSessionPayload();
+      try {
+        localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(sessionPayload));
+      } catch (_) {}
+      return sessionPayload;
+    }
+
+    function syncCloudAndLiveNow(sessionPayload = null) {
+      const payload = sessionPayload || buildSessionPayload();
+      if (window.CloudSync && cloudConnected) {
+        if (hasOwnActiveMatch || hasUserInteractedLocally) {
+          window.CloudSync.savePrivateSession(payload);
+        }
+      }
+      if (liveBroadcastEnabled && (hasOwnActiveMatch || hasUserInteractedLocally)) {
+        publishCurrentCourtLive();
+      }
+    }
+
+    function saveToStorage() {
+      if (metaSyncDebounceHandle) {
+        clearTimeout(metaSyncDebounceHandle);
+        metaSyncDebounceHandle = null;
+      }
+      const sessionPayload = saveLocalSessionOnly();
+      if (!sessionPayload) return;
+      syncCloudAndLiveNow(sessionPayload);
+    }
+
+    function scheduleDebouncedSave(delayMs = 600) {
+      const sessionPayload = saveLocalSessionOnly();
+      if (!sessionPayload) return;
+      if (metaSyncDebounceHandle) clearTimeout(metaSyncDebounceHandle);
+      metaSyncDebounceHandle = setTimeout(() => {
+        metaSyncDebounceHandle = null;
+        const latestPayload = saveLocalSessionOnly();
+        if (latestPayload) syncCloudAndLiveNow(latestPayload);
+      }, delayMs);
+    }
+
+    function loadLocalStorageState() {
+      try {
+        const rawArchive = localStorage.getItem(STORAGE_ARCHIVE_KEY);
+        if (rawArchive) {
+          const parsedArchive = JSON.parse(rawArchive);
+          if (Array.isArray(parsedArchive)) archiveRecords = parsedArchive;
+        }
+      } catch (_) {}
+
+      try {
+        const rawSession = localStorage.getItem(STORAGE_SESSION_KEY);
+        if (!rawSession) {
+          state = createInitialState();
+          return;
+        }
+        const parsed = JSON.parse(rawSession);
+        if (parsed && parsed.state && parsed.state.teams && parsed.state.score) {
+          state = parsed.state;
+          ensureMeta();
+          matchSeconds = Number(parsed.matchSeconds) || 0;
+          activeSheetTab = Number(parsed.activeSheetTab) || state.currentGame || 1;
+          liveCourtName = parsed.liveCourtName || state.meta.feldNr || 'Feld 1';
+          liveBroadcastEnabled = typeof parsed.liveBroadcastEnabled === 'boolean' ? parsed.liveBroadcastEnabled : true;
+          hasOwnActiveMatch = Boolean(parsed.hasOwnActiveMatch || hasMatchActivity(state));
+        } else {
+          state = createInitialState();
+        }
+      } catch (_) {
+        state = createInitialState();
+      }
+    }
+
+    function saveLocalArchiveStorage() {
+      try {
+        localStorage.setItem(STORAGE_ARCHIVE_KEY, JSON.stringify(archiveRecords));
+      } catch (_) {}
+    }
+
+    function publishCurrentCourtLive() {
+      if (!liveBroadcastEnabled) return;
+      ensureMeta();
+      const cid = sanitizeCourtDocId(liveCourtName);
+      if (isCourtOwnedByOther(cid)) {
+        showToast(`${liveCourtName} ist durch ein anderes Gerät gesperrt – bitte im Live-Menü ein freies Feld wählen.`);
+        return;
+      }
+
+      const now = Date.now();
+      const payload = {
+        courtId: cid,
+        courtLabel: liveCourtName,
+        matchSeconds,
+        timerRunning: matchTimerRunning && !state.matchOver,
+        timerSyncedAt: now,
+        updatedAt: now,
+        controllerUid: getEffectiveDeviceId(),
+        state: JSON.parse(JSON.stringify(state))
+      };
+
+      liveCourtsMap[cid] = payload;
+
+      if (window.CloudSync && cloudConnected) {
+        window.CloudSync.publishLiveCourt(cid, payload);
+      }
+
+      if (localBroadcastChannel) {
+        try {
+          localBroadcastChannel.postMessage({
+            type: 'live_court_update',
+            senderId: getEffectiveDeviceId(),
+            payload
+          });
+        } catch (_) {}
+      }
+
+      broadcastP2pState(payload);
+    }
+
+    function clearMyLiveCourt() {
+      const cid = sanitizeCourtDocId(liveCourtName);
+      if (isCourtOwnedByOther(cid)) {
+        showToast('Sie können nur Ihr eigenes Feld beenden.');
+        return;
+      }
+      liveBroadcastEnabled = false;
+      delete liveCourtsMap[cid];
+      if (window.CloudSync && cloudConnected) {
+        window.CloudSync.removeLiveCourt(cid);
+      }
+      if (localBroadcastChannel) {
+        try {
+          localBroadcastChannel.postMessage({
+            type: 'live_court_remove',
+            senderId: getEffectiveDeviceId(),
+            courtId: cid
+          });
+        } catch (_) {}
+      }
+      saveToStorage();
+      renderTopBar();
+      renderLiveModal();
+      if (tvOverlayOpen) renderTvOverlay();
+      showToast(`${liveCourtName} aus der Live-Anzeige entfernt.`);
+    }
+
+    function initLocalBroadcastChannel() {
+      if (typeof BroadcastChannel === 'undefined') return;
+      try {
+        localBroadcastChannel = new BroadcastChannel('bwf_spielbericht_live_v12');
+        localBroadcastChannel.onmessage = (ev) => {
+          const data = ev.data;
+          if (!data || data.senderId === getEffectiveDeviceId()) return;
+          if (data.type === 'live_court_update' && data.payload && data.payload.courtId) {
+            liveCourtsMap[data.payload.courtId] = data.payload;
+            if (tvOverlayOpen) renderTvOverlay();
+            if (document.getElementById('liveModal').classList.contains('open')) renderLiveModal();
+          } else if (data.type === 'live_court_remove' && data.courtId) {
+            delete liveCourtsMap[data.courtId];
+            if (tvOverlayOpen) renderTvOverlay();
+          }
+        };
+      } catch (_) {}
+    }
+
+    /* =========================================================================
+       4. PEERJS P2P FALLBACK (DIREKT-LIVE OHNE CLOUD)
+       ========================================================================= */
+    function initP2pHostIfNeeded() {
+      if (p2pPeer || typeof Peer === 'undefined') return;
+      try {
+        const code = Math.random().toString(36).slice(2, 8).toUpperCase();
+        p2pHostCode = code;
+        p2pPeer = new Peer(P2P_PREFIX + code);
+        p2pPeer.on('connection', (conn) => {
+          p2pHostConnections.push(conn);
+          conn.on('open', () => {
+            const cid = sanitizeCourtDocId(liveCourtName);
+            const now = Date.now();
+            const current = liveCourtsMap[cid] || {
+              courtId: cid,
+              courtLabel: liveCourtName,
+              matchSeconds,
+              timerRunning: matchTimerRunning && !state.matchOver,
+              timerSyncedAt: now,
+              updatedAt: now,
+              controllerUid: getEffectiveDeviceId(),
+              state
+            };
+            try { conn.send({ type: 'state', payload: current }); } catch (_) {}
+          });
+          conn.on('close', () => {
+            p2pHostConnections = p2pHostConnections.filter(c => c !== conn);
+          });
+        });
+        p2pPeer.on('open', () => {
+          if (document.getElementById('liveModal').classList.contains('open')) renderLiveModal();
+        });
+      } catch (_) {}
+    }
+
+    function broadcastP2pState(payload) {
+      if (!p2pHostConnections.length) return;
+      p2pHostConnections.forEach(conn => {
+        if (conn && conn.open) {
+          try { conn.send({ type: 'state', payload }); } catch (_) {}
+        }
+      });
+    }
+
+    function connectToP2pRoom(rawCode) {
+      const code = String(rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (!code) return;
+      p2pConnectedRoom = code;
+      p2pClientStatus = `Verbinde mit Live-Code ${code}…`;
+      if (!tvOverlayOpen) openTvOverlay('');
+      renderTvOverlay();
+
+      if (typeof Peer === 'undefined') {
+        p2pClientStatus = 'Direkt-Live (PeerJS) benötigt eine Internetverbindung.';
+        renderTvOverlay();
+        return;
+      }
+
+      try {
+        const clientPeer = new Peer();
+        clientPeer.on('open', () => {
+          const conn = clientPeer.connect(P2P_PREFIX + code, { reliable: true });
+          p2pClientConn = conn;
+          conn.on('open', () => {
+            p2pClientStatus = `Verbunden mit Live-Code ${code}.`;
+            renderTvOverlay();
+          });
+          conn.on('data', (msg) => {
+            if (msg && msg.type === 'state' && msg.payload && msg.payload.courtId) {
+              liveCourtsMap[msg.payload.courtId] = msg.payload;
+              tvSelectedCourtId = msg.payload.courtId;
+              renderTvOverlay();
+            }
+          });
+          conn.on('close', () => {
+            p2pClientStatus = `Verbindung zu ${code} beendet.`;
+            renderTvOverlay();
+          });
+          conn.on('error', () => {
+            p2pClientStatus = `Live-Code ${code} nicht erreichbar.`;
+            renderTvOverlay();
+          });
+        });
+        clientPeer.on('error', () => {
+          p2pClientStatus = `Live-Code ${code} nicht gefunden.`;
+          renderTvOverlay();
+        });
+      } catch (err) {
+        p2pClientStatus = 'Verbindungsfehler: ' + err.message;
+        renderTvOverlay();
+      }
+    }
+
+    function connectP2pFromInput() {
+      const inp = document.getElementById('tvLiveCodeInput');
+      if (inp && inp.value.trim()) {
+        connectToP2pRoom(inp.value.trim());
+      }
+    }
+
+    /* =========================================================================
+       5. BWF REGEL-LOGIK (PUNKTE, AUFSCHLAG, POSITION, KARTEN, UNDO)
+       ========================================================================= */
+    function pushUndoSnapshot() {
+      historyStack.push({
+        state: JSON.parse(JSON.stringify(state)),
+        matchSeconds
+      });
+      if (historyStack.length > 150) historyStack.shift();
+    }
+
+    function getActiveGameRecord() {
+      const g = state.currentGame || 1;
+      if (!state.games[g]) {
+        const rTeam = state.servingTeam === 'A' ? 'B' : 'A';
+        state.games[g] = createEmptyGameRecord(g, state.servingTeam, state.serverIdx, rTeam, state.receiverIdx, state.sides);
+      }
+      return state.games[g];
+    }
+
+    function isGameWonScore(a, b) {
+      if (a >= 30 || b >= 30) return true;
+      if ((a >= 21 || b >= 21) && Math.abs(a - b) >= 2) return true;
+      return false;
+    }
+
+    function scorePointBySide(side) {
+      const team = state.sides[side];
+      if (!team) return;
+      scorePoint(team, false);
+    }
+
+    function scorePoint(winningTeam, fromFaultCard = false) {
+      if (state.matchOver) {
+        showToast('Das Spiel ist bereits beendet.');
+        return;
+      }
+      if (state.gameOver) {
+        showToast('Dieser Satz ist beendet – bitte starten Sie den nächsten Satz.');
+        return;
+      }
+      if (!claimOwnCourtIfNeeded(false)) return;
+
+      if (!fromFaultCard) {
+        pushUndoSnapshot();
+      }
+
+      if (!matchTimerRunning && !state.matchOver) {
+        toggleMatchTimer(true, true);
+      }
+
+      const prevServing = state.servingTeam;
+      const serviceOver = (winningTeam !== prevServing);
+
+      // Punkt gutschreiben
+      state.score[winningTeam] += 1;
+
+      if (state.mode === 'doubles') {
+        if (!serviceOver) {
+          // Aufschlagendes Team punktet -> Aufschläger wechselt Aufschlagfeld
+          const cp = state.teams[winningTeam].courtPos;
+          const tmp = cp.right;
+          cp.right = cp.left;
+          cp.left = tmp;
+        } else {
+          // Aufschlagwechsel -> KEIN Positionswechsel; Aufschläger ist der Spieler im passenden Feld
+          state.servingTeam = winningTeam;
+        }
+        const srvTeam = state.servingTeam;
+        const rcvTeam = srvTeam === 'A' ? 'B' : 'A';
+        const boxKey = (state.score[srvTeam] % 2 === 0) ? 'right' : 'left';
+        state.serverIdx = state.teams[srvTeam].courtPos[boxKey];
+        state.receiverIdx = state.teams[rcvTeam].courtPos[boxKey];
+      } else {
+        // Einzel
+        state.servingTeam = winningTeam;
+        state.serverIdx = 0;
+        state.receiverIdx = 0;
+      }
+
+      // Ereignis im Satzbogen speichern (auch bei Punkt durch Rote Karte / Fault!)
+      const gRec = getActiveGameRecord();
+      gRec.scoreA = state.score.A;
+      gRec.scoreB = state.score.B;
+      const scorerIdx = (winningTeam === state.servingTeam) ? state.serverIdx : 0;
+      gRec.events.push({
+        type: 'point',
+        team: winningTeam,
+        playerIdx: scorerIdx,
+        scoreA: state.score.A,
+        scoreB: state.score.B,
+        time: getFormattedTimeDE()
+      });
+
+      state.lastEvent = { type: 'point', team: winningTeam, serviceOver };
+
+      // Prüfung 11-Punkte-Pause (und Seitenwechsel im 3. Satz!)
+      const maxScore = Math.max(state.score.A, state.score.B);
+      if (maxScore === 11 && !state.interval11Done) {
+        state.interval11Done = true;
+        if (state.currentGame === 3 && !state.game3SwitchedAt11) {
+          state.game3SwitchedAt11 = true;
+          const oldLeft = state.sides.left;
+          state.sides.left = state.sides.right;
+          state.sides.right = oldLeft;
+          showToast('Seitenwechsel bei 11 Punkten im 3. Satz!');
+        }
+        startInterval(60, '60s-Pause bei 11 Punkten', false);
+      }
+
+      // Prüfung Satzende
+      if (isGameWonScore(state.score.A, state.score.B)) {
+        state.gameOver = true;
+        gRec.winner = winningTeam;
+        state.teams[winningTeam].gamesWon += 1;
+
+        if (state.teams[winningTeam].gamesWon >= 2) {
+          state.matchOver = true;
+          state.winner = winningTeam;
+          state.meta.ende = getFormattedTimeDE();
+          if (matchTimerRunning) toggleMatchTimer(false, true);
+          closeInterval(false);
+          state.lastEvent = { type: 'match_won', team: winningTeam };
+          archiveCurrentMatch(true);
+          showToast(`Spiel beendet! Sieger: ${state.teams[winningTeam].code}`);
+        } else {
+          state.lastEvent = { type: 'game_won', team: winningTeam, gameNum: state.currentGame };
+          startInterval(120, `Satzpause nach Satz ${state.currentGame} (2 Min.)`, true);
+          showToast(`Satz ${state.currentGame} beendet – ${state.teams[winningTeam].code} gewinnt!`);
+        }
+      }
+
+      renderAll();
+    }
+
+    function startNextGame() {
+      if (!state.gameOver || state.matchOver) return;
+      if (!claimOwnCourtIfNeeded(false)) return;
+
+      closeInterval(false);
+      const nextGameNum = state.currentGame + 1;
+      if (nextGameNum > 3) return;
+
+      serveModalState.isNewGameTransition = true;
+      serveModalState.targetGame = nextGameNum;
+      openSetServeModal(true, nextGameNum);
+    }
+
+    function undoLastAction() {
+      if (historyStack.length === 0) {
+        showToast('Nichts zum Rückgängigmachen vorhanden.');
+        return;
+      }
+      closeInterval(false);
+      const prev = historyStack.pop();
+      const keepSr = state.meta ? state.meta.schiedsrichter : '';
+      const keepAr = state.meta ? state.meta.aufschlagrichter : '';
+      state = prev.state;
+      ensureMeta();
+      if (keepSr && !state.meta.schiedsrichter) state.meta.schiedsrichter = keepSr;
+      if (keepAr && !state.meta.aufschlagrichter) state.meta.aufschlagrichter = keepAr;
+      matchSeconds = prev.matchSeconds;
+      activeSheetTab = state.currentGame || 1;
+      showToast('Letzte Aktion rückgängig gemacht.');
+      renderAll();
+    }
+
+    function swapSidesManual() {
+      if (!claimOwnCourtIfNeeded(false)) return;
+      pushUndoSnapshot();
+      const tmp = state.sides.left;
+      state.sides.left = state.sides.right;
+      state.sides.right = tmp;
+      showToast('Spielfeldseiten getauscht.');
+      renderAll();
+    }
+
+    function recordLet() {
+      if (state.matchOver) return;
+      if (!claimOwnCourtIfNeeded(false)) return;
+      pushUndoSnapshot();
+      const gRec = getActiveGameRecord();
+      gRec.events.push({
+        type: 'let',
+        team: state.servingTeam,
+        playerIdx: state.serverIdx,
+        scoreA: state.score.A,
+        scoreB: state.score.B,
+        time: getFormattedTimeDE()
+      });
+      state.lastEvent = { type: 'let' };
+      showToast('Let – Ballwechsel wird wiederholt.');
+      renderAll();
+    }
+
+    /* =========================================================================
+       6. EREIGNIS-MODAL (KARTEN & VERLETZUNG)
+       ========================================================================= */
+    function openEventModal(type) {
+      if (state.matchOver) {
+        showToast('Das Spiel ist bereits beendet.');
+        return;
+      }
+      if (state.gameOver && type === 'fault') {
+        showToast('Satz ist beendet – bitte zuerst den nächsten Satz starten.');
+        return;
+      }
+      pendingEventType = type;
+
+      const metaMap = {
+        warning: { title: '🟨 Gelbe Karte – Verwarnung (W)', desc: 'Formelle Verwarnung wegen Fehlverhaltens (kein Punktverlust).', btn: 'Verwarnung eintragen' },
+        fault: { title: '🟥 Rote Karte – Fehler (F)', desc: 'Fehler wegen wiederholten/schweren Fehlverhaltens: Gegner erhält automatisch 1 Punkt.', btn: 'Fehler & Punkt eintragen' },
+        disqualified: { title: '⬛ Schwarze Karte – Disqualifikation (D)', desc: 'Disqualifikation durch den Referee: Das Spiel wird sofort für den Gegner gewertet.', btn: 'Disqualifikation bestätigen' },
+        injury: { title: '🚑 Verletzung / Unterbrechung (I)', desc: 'Dokumentiert eine Verletzung oder medizinische Unterbrechung im Spielbericht.', btn: 'Eintragen' }
+      };
+      const info = metaMap[type] || metaMap.warning;
+      document.getElementById('eventModalTitle').textContent = info.title;
+      document.getElementById('eventModalDesc').textContent = info.desc;
+      document.getElementById('eventConfirmBtn').textContent = info.btn;
+      document.getElementById('eventNoteInput').value = '';
+
+      const sel = document.getElementById('eventPlayerSelect');
+      sel.innerHTML = '';
+      ['A', 'B'].forEach(teamKey => {
+        state.teams[teamKey].players.forEach((pName, idx) => {
+          const opt = document.createElement('option');
+          opt.value = `${teamKey}:${idx}`;
+          opt.textContent = `${state.teams[teamKey].code} – ${pName}`;
+          sel.appendChild(opt);
+        });
+      });
+
+      document.getElementById('eventModal').classList.add('open');
+    }
+
+    function closeEventModal() {
+      document.getElementById('eventModal').classList.remove('open');
+      pendingEventType = '';
+    }
+
+    function confirmPendingEvent() {
+      if (!pendingEventType) return;
+      if (!claimOwnCourtIfNeeded(false)) return;
+
+      const val = document.getElementById('eventPlayerSelect').value || 'A:0';
+      const [teamKey, idxStr] = val.split(':');
+      const playerIdx = Number(idxStr) || 0;
+      const note = document.getElementById('eventNoteInput').value.trim();
+      const playerName = state.teams[teamKey].players[playerIdx] || 'Spieler';
+      const opponent = teamKey === 'A' ? 'B' : 'A';
+
+      pushUndoSnapshot();
+      const gRec = getActiveGameRecord();
+
+      if (pendingEventType === 'fault') {
+        gRec.events.push({
+          type: 'fault',
+          team: teamKey,
+          playerIdx,
+          scoreA: state.score.A,
+          scoreB: state.score.B,
+          note,
+          time: getFormattedTimeDE()
+        });
+        closeEventModal();
+        scorePoint(opponent, true);
+        showToast(`Rote Karte (F) gegen ${playerName} – Punkt für ${state.teams[opponent].code}!`);
+        return;
+      }
+
+      gRec.events.push({
+        type: pendingEventType,
+        team: teamKey,
+        playerIdx,
+        scoreA: state.score.A,
+        scoreB: state.score.B,
+        note,
+        time: getFormattedTimeDE()
+      });
+
+      if (pendingEventType === 'disqualified') {
+        gRec.scoreA = state.score.A;
+        gRec.scoreB = state.score.B;
+        gRec.winner = opponent;
+        state.gameOver = true;
+        state.matchOver = true;
+        state.winner = opponent;
+        state.teams[opponent].gamesWon = 2;
+        state.meta.ende = getFormattedTimeDE();
+        if (matchTimerRunning) toggleMatchTimer(false, true);
+        closeInterval(false);
+        state.lastEvent = { type: 'disqualified', player: playerName, team: opponent };
+        archiveCurrentMatch(true);
+        showToast(`Disqualifikation (D) gegen ${playerName} – Sieger: ${state.teams[opponent].code}`);
+      } else if (pendingEventType === 'warning') {
+        showToast(`Verwarnung (W) für ${playerName} eingetragen.`);
+      } else {
+        showToast(`Unterbrechung (I) für ${playerName} eingetragen.`);
+      }
+
+      closeEventModal();
+      renderAll();
+    }
+
+    /* =========================================================================
+       7. ANKÜNDIGUNG, TIMER & PAUSEN-COUNTDOWN
+       ========================================================================= */
+    function getAnnouncementText(st) {
+      if (!st) return '';
+      if (st.matchOver) {
+        const reason = st.lastEvent && st.lastEvent.reason ? ` (${st.lastEvent.reason})` : '';
+        if (st.winner && st.teams[st.winner]) {
+          return `🏆 Spiel beendet! Sieger: ${st.teams[st.winner].code}${reason}`;
+        }
+        return `🏁 Spiel beendet${reason}`;
+      }
+      if (st.gameOver) {
+        const gRec = st.games[st.currentGame];
+        const w = gRec && gRec.winner ? st.teams[gRec.winner].code : '';
+        return `Satz ${st.currentGame} beendet (${st.score.A} : ${st.score.B})${w ? ' – Sieger: ' + w : ''}`;
+      }
+
+      const srv = st.servingTeam;
+      const rcv = srv === 'A' ? 'B' : 'A';
+      const sScore = st.score[srv];
+      const rScore = st.score[rcv];
+
+      if (sScore === 0 && rScore === 0 && !st.lastEvent) {
+        return `0 beide – Spiel! (Aufschlag: ${st.teams[srv].code})`;
+      }
+
+      const scoreText = sScore === rScore ? `${sScore} beide` : `${sScore} : ${rScore}`;
+      const isBoth29 = (sScore === 29 && rScore === 29);
+      const isGamePoint = isBoth29 || (sScore >= 20 && sScore > rScore) || (rScore >= 20 && rScore > sScore);
+
+      let prefix = '';
+      if (st.lastEvent && st.lastEvent.type === 'let') {
+        prefix = 'Let! ';
+      } else if (st.lastEvent && st.lastEvent.serviceOver) {
+        prefix = 'Aufschlagwechsel – ';
+      }
+
+      let suffix = '';
+      if (isBoth29) {
+        const anyMatchPt = st.teams.A.gamesWon === 1 || st.teams.B.gamesWon === 1;
+        suffix = anyMatchPt ? ' · Matchball!' : ' · Satzball für beide!';
+      } else if (isGamePoint) {
+        const leader = sScore > rScore ? srv : rcv;
+        const isMatchPt = st.teams[leader].gamesWon === 1;
+        suffix = isMatchPt ? ' · Matchball!' : ' · Satzball!';
+      }
+
+      return `${prefix}${scoreText}${suffix}`;
+    }
+
+    function toggleMatchTimer(forceState = null, silent = false) {
+      const next = (typeof forceState === 'boolean') ? forceState : !matchTimerRunning;
+      if (next === matchTimerRunning) return;
+      matchTimerRunning = next;
+      if (matchTimerRunning) {
+        matchTimerHandle = setInterval(() => {
+          matchSeconds += 1;
+          const el = document.getElementById('timerDisplay');
+          if (el) el.textContent = formatDuration(matchSeconds);
+        }, 1000);
+        if (!silent) showToast('Spielzeit gestartet.');
+      } else {
+        if (matchTimerHandle) {
+          clearInterval(matchTimerHandle);
+          matchTimerHandle = null;
+        }
+        if (!silent) showToast('Spielzeit pausiert.');
+      }
+      renderTopBar();
+      if (!silent) {
+        hasUserInteractedLocally = true;
+        saveToStorage();
+      }
+    }
+
+    function startInterval(seconds, label, isBetweenGames) {
+      closeInterval(false);
+      intervalSecondsLeft = seconds;
+      intervalBaseLabel = label;
+      intervalIsBetweenGames = Boolean(isBetweenGames);
+      intervalRunning = true;
+      updateIntervalBannerUI();
+      intervalHandle = setInterval(() => {
+        if (!intervalRunning) return;
+        intervalSecondsLeft -= 1;
+        if (intervalSecondsLeft <= 0) {
+          intervalSecondsLeft = 0;
+          intervalRunning = false;
+          clearInterval(intervalHandle);
+          intervalHandle = null;
+          showToast('Pause beendet – Bitte Spielfeld betreten!');
+        }
+        updateIntervalBannerUI();
+      }, 1000);
+    }
+
+    function updateIntervalBannerUI() {
+      const banner = document.getElementById('intervalBanner');
+      if (!banner) return;
+      banner.classList.add('active');
+      banner.classList.toggle('warning', intervalSecondsLeft <= 20);
+      document.getElementById('intervalLabel').textContent = intervalBaseLabel;
+      document.getElementById('intervalClock').textContent = formatDuration(intervalSecondsLeft);
+      document.getElementById('btnIntervalPause').textContent = intervalRunning ? '⏸ Pause' : '▶ Weiter';
+      document.getElementById('btnIntervalContinue').textContent =
+        intervalIsBetweenGames ? '▶ Nächsten Satz starten' : '✓ Weiter spielen';
+    }
+
+    function toggleIntervalPause() {
+      if (intervalSecondsLeft <= 0) return;
+      intervalRunning = !intervalRunning;
+      updateIntervalBannerUI();
+    }
+
+    function extendInterval(extraSec) {
+      intervalSecondsLeft += extraSec;
+      updateIntervalBannerUI();
+    }
+
+    function closeInterval(triggerNextGame = false) {
+      if (intervalHandle) {
+        clearInterval(intervalHandle);
+        intervalHandle = null;
+      }
+      intervalRunning = false;
+      intervalSecondsLeft = 0;
+      const wasBetween = intervalIsBetweenGames;
+      intervalIsBetweenGames = false;
+      const banner = document.getElementById('intervalBanner');
+      if (banner) banner.classList.remove('active', 'warning');
+
+      if (triggerNextGame && wasBetween && state.gameOver && !state.matchOver) {
+        startNextGame();
+      }
+    }
+
+    /* =========================================================================
+       8. MODALS: NEUES SPIEL, EINSTELLUNGEN, AUFSCHLAG, ARCHIV, LIVE
+       ========================================================================= */
+    function openNewMatchModal() {
+      ensureMeta();
+      document.getElementById('newMode').value = state.mode || 'doubles';
+      document.getElementById('newFeld').value = liveCourtName || 'Feld 1';
+      document.getElementById('newTurnier').value = state.meta.turnier || '';
+      document.getElementById('newSpielNr').value = '';
+      document.getElementById('newSchiedsrichter').value = state.meta.schiedsrichter || '';
+      document.getElementById('newAufschlagrichter').value = state.meta.aufschlagrichter || '';
+      document.getElementById('newTeamA').value = 'Team A';
+      document.getElementById('newTeamB').value = 'Team B';
+      document.getElementById('newA1').value = 'Spieler A1';
+      document.getElementById('newA2').value = 'Spieler A2';
+      document.getElementById('newB1').value = 'Spieler B1';
+      document.getElementById('newB2').value = 'Spieler B2';
+      toggleNewMatchDoublesFields();
+      document.getElementById('newMatchModal').classList.add('open');
+    }
+
+    function closeNewMatchModal() {
+      document.getElementById('newMatchModal').classList.remove('open');
+    }
+
+    function toggleNewMatchDoublesFields() {
+      const isDoubles = document.getElementById('newMode').value === 'doubles';
+      document.querySelectorAll('.new-doubles-only').forEach(el => {
+        el.style.display = isDoubles ? 'flex' : 'none';
+      });
+    }
+
+    function confirmNewMatch() {
+      const reqCourt = normalizeCourtLabel(document.getElementById('newFeld').value);
+      if (isCourtOwnedByOther(reqCourt)) {
+        showToast(`${reqCourt} ist bereits durch ein anderes Gerät belegt – bitte anderes Feld wählen.`);
+        return;
+      }
+
+      if (hasMatchActivity(state)) {
+        archiveCurrentMatch(true);
+      }
+
+      if (matchTimerRunning) toggleMatchTimer(false, true);
+      closeInterval(false);
+      matchSeconds = 0;
+      historyStack = [];
+      activeSheetTab = 1;
+      liveCourtName = reqCourt;
+
+      state = createInitialState({
+        mode: document.getElementById('newMode').value,
+        feldNr: liveCourtName,
+        turnier: document.getElementById('newTurnier').value.trim(),
+        spielNr: document.getElementById('newSpielNr').value.trim(),
+        schiedsrichter: document.getElementById('newSchiedsrichter').value.trim(),
+        aufschlagrichter: document.getElementById('newAufschlagrichter').value.trim(),
+        teamA: document.getElementById('newTeamA').value.trim() || 'Team A',
+        teamB: document.getElementById('newTeamB').value.trim() || 'Team B',
+        a1: document.getElementById('newA1').value.trim() || 'Spieler A1',
+        a2: document.getElementById('newA2').value.trim() || 'Spieler A2',
+        b1: document.getElementById('newB1').value.trim() || 'Spieler B1',
+        b2: document.getElementById('newB2').value.trim() || 'Spieler B2',
+        teamASide: document.getElementById('newTeamASide').value,
+        firstServe: document.getElementById('newFirstServe').value
+      });
+
+      hasUserInteractedLocally = true;
+      hasOwnActiveMatch = true;
+      closeNewMatchModal();
+      showToast(`Neues Spiel auf ${liveCourtName} gestartet.`);
+      renderAll();
+    }
+
+    function openEditSettingsModal() {
+      ensureMeta();
+      document.getElementById('editTeamA').value = state.teams.A.code;
+      document.getElementById('editTeamB').value = state.teams.B.code;
+      document.getElementById('editA1').value = state.teams.A.players[0] || '';
+      document.getElementById('editB1').value = state.teams.B.players[0] || '';
+      const isDoubles = state.mode === 'doubles';
+      document.getElementById('editA2Row').style.display = isDoubles ? 'flex' : 'none';
+      document.getElementById('editB2Row').style.display = isDoubles ? 'flex' : 'none';
+      if (isDoubles) {
+        document.getElementById('editA2').value = state.teams.A.players[1] || '';
+        document.getElementById('editB2').value = state.teams.B.players[1] || '';
+      }
+      document.getElementById('editTeamASide').value = state.sides.left === 'A' ? 'left' : 'right';
+      document.getElementById('editFeldNr').value = liveCourtName || state.meta.feldNr || 'Feld 1';
+      document.getElementById('editTurnier').value = state.meta.turnier || '';
+      document.getElementById('editSpielNr').value = state.meta.spielNr || '';
+      document.getElementById('editDatum').value = state.meta.datum || getFormattedDateDE();
+      document.getElementById('editBeginn').value = state.meta.beginn || '';
+      document.getElementById('editSchiedsrichter').value = state.meta.schiedsrichter || '';
+      document.getElementById('editAufschlagrichter').value = state.meta.aufschlagrichter || '';
+
+      confirmFinishMatch = false;
+      const winSel = document.getElementById('finishWinnerSelect');
+      if (winSel) {
+        winSel.innerHTML = `
+          <option value="auto">Automatisch (aktueller Stand)</option>
+          <option value="A">${escapeHtml(state.teams.A.code)} (Sieger)</option>
+          <option value="B">${escapeHtml(state.teams.B.code)} (Sieger)</option>
+          <option value="none">Kein Sieger</option>
+        `;
+        winSel.value = 'auto';
+      }
+      const reasonSel = document.getElementById('finishReasonSelect');
+      if (reasonSel) reasonSel.value = 'Manuell beendet';
+
+      const finishBtn = document.getElementById('btnFinishMatch');
+      const finishHint = document.getElementById('finishMatchHint');
+      if (finishBtn) {
+        finishBtn.disabled = Boolean(state.matchOver);
+        finishBtn.textContent = state.matchOver ? '✓ Bereits beendet' : '🏁 Spiel beenden';
+      }
+      if (finishHint) {
+        finishHint.textContent = state.matchOver
+          ? 'Dieses Spiel ist bereits beendet (mit ↩ Rückgängig wiederherstellbar).'
+          : 'Beendet das Spiel sofort, stoppt die Zeit und speichert im Archiv.';
+      }
+
+      document.getElementById('editSettingsModal').classList.add('open');
+    }
+
+    function closeEditSettingsModal() {
+      confirmFinishMatch = false;
+      document.getElementById('editSettingsModal').classList.remove('open');
+    }
+
+    function finishMatchManually() {
+      if (state.matchOver) {
+        showToast('Das Spiel ist bereits beendet.');
+        return;
+      }
+      const finishBtn = document.getElementById('btnFinishMatch');
+      if (!confirmFinishMatch) {
+        confirmFinishMatch = true;
+        if (finishBtn) finishBtn.textContent = '⚠️ Wirklich beenden?';
+        return;
+      }
+      if (!claimOwnCourtIfNeeded(false)) return;
+
+      confirmFinishMatch = false;
+      pushUndoSnapshot();
+
+      const chosen = (document.getElementById('finishWinnerSelect') || {}).value || 'auto';
+      const reason = (document.getElementById('finishReasonSelect') || {}).value || 'Manuell beendet';
+
+      let resolvedWinner = null;
+      if (chosen === 'A' || chosen === 'B') {
+        resolvedWinner = chosen;
+      } else if (chosen === 'auto') {
+        if (state.teams.A.gamesWon > state.teams.B.gamesWon) resolvedWinner = 'A';
+        else if (state.teams.B.gamesWon > state.teams.A.gamesWon) resolvedWinner = 'B';
+        else if (state.score.A > state.score.B) resolvedWinner = 'A';
+        else if (state.score.B > state.score.A) resolvedWinner = 'B';
+      }
+
+      const gRec = getActiveGameRecord();
+      gRec.scoreA = state.score.A;
+      gRec.scoreB = state.score.B;
+      if (resolvedWinner) gRec.winner = resolvedWinner;
+
+      state.gameOver = true;
+      state.matchOver = true;
+      state.winner = resolvedWinner;
+      state.meta.ende = getFormattedTimeDE();
+      if (matchTimerRunning) toggleMatchTimer(false, true);
+      closeInterval(false);
+      state.lastEvent = {
+        type: 'match_ended_manual',
+        team: resolvedWinner,
+        reason
+      };
+
+      archiveCurrentMatch(true);
+      closeEditSettingsModal();
+      renderAll();
+      showToast(
+        resolvedWinner
+          ? `Spiel beendet (${reason}) – Sieger: ${state.teams[resolvedWinner].code}`
+          : `Spiel beendet (${reason}).`
+      );
+    }
+
+    function saveEditSettings() {
+      if (!claimOwnCourtIfNeeded(false)) return;
+      ensureMeta();
+
+      state.teams.A.code = document.getElementById('editTeamA').value.trim() || 'Team A';
+      state.teams.B.code = document.getElementById('editTeamB').value.trim() || 'Team B';
+      state.teams.A.players[0] = document.getElementById('editA1').value.trim() || 'Spieler A1';
+      state.teams.B.players[0] = document.getElementById('editB1').value.trim() || 'Spieler B1';
+      if (state.mode === 'doubles') {
+        state.teams.A.players[1] = document.getElementById('editA2').value.trim() || 'Spieler A2';
+        state.teams.B.players[1] = document.getElementById('editB2').value.trim() || 'Spieler B2';
+      }
+
+      const sideA = document.getElementById('editTeamASide').value === 'right' ? 'right' : 'left';
+      state.sides = sideA === 'left' ? { left: 'A', right: 'B' } : { left: 'B', right: 'A' };
+
+      const requestedCourt = normalizeCourtLabel(document.getElementById('editFeldNr').value);
+      if (requestedCourt !== liveCourtName) {
+        if (isCourtOwnedByOther(requestedCourt)) {
+          showToast(`${requestedCourt} ist bereits durch ein anderes Gerät belegt.`);
+        } else {
+          const oldCid = sanitizeCourtDocId(liveCourtName);
+          liveCourtName = requestedCourt;
+          if (window.CloudSync && cloudConnected && liveCourtsMap[oldCid] && liveCourtsMap[oldCid].controllerUid === cloudUserId) {
+            window.CloudSync.removeLiveCourt(oldCid);
+          }
+          delete liveCourtsMap[oldCid];
+        }
+      }
+
+      state.meta.feldNr = liveCourtName;
+      state.meta.turnier = document.getElementById('editTurnier').value.trim();
+      state.meta.spielNr = document.getElementById('editSpielNr').value.trim();
+      state.meta.datum = document.getElementById('editDatum').value.trim() || getFormattedDateDE();
+      state.meta.beginn = document.getElementById('editBeginn').value.trim();
+      state.meta.schiedsrichter = document.getElementById('editSchiedsrichter').value.trim();
+      state.meta.aufschlagrichter = document.getElementById('editAufschlagrichter').value.trim();
+
+      closeEditSettingsModal();
+      showToast('Spieldaten aktualisiert.');
+      renderAll();
+    }
+
+    function openSetServeModal(isNewGame = false, targetGame = 1) {
+      serveModalState = { isNewGameTransition: Boolean(isNewGame), targetGame: targetGame || state.currentGame };
+      document.getElementById('serveModalTitle').textContent = isNewGame
+        ? `▶ Satz ${targetGame} – Aufschlag & Rückschlag`
+        : '🎯 Aufschlag & Rückschlag anpassen';
+
+      const teamSel = document.getElementById('serveTeamSelect');
+      teamSel.innerHTML = `
+        <option value="A">${escapeHtml(state.teams.A.code)}</option>
+        <option value="B">${escapeHtml(state.teams.B.code)}</option>
+      `;
+
+      // BWF: Gewinner des vorherigen Satzes schlägt im nächsten Satz zuerst auf
+      let defaultSrv = state.servingTeam;
+      if (isNewGame) {
+        const prevRec = state.games[state.currentGame];
+        if (prevRec && prevRec.winner) defaultSrv = prevRec.winner;
+      }
+      teamSel.value = defaultSrv;
+
+      document.getElementById('serveSwapSidesRow').style.display = isNewGame ? 'flex' : 'none';
+      document.getElementById('serveSwapSidesCheck').checked = isNewGame;
+
+      populateServePlayersSelect();
+      document.getElementById('serveModal').classList.add('open');
+    }
+
+    function closeServeModal() {
+      document.getElementById('serveModal').classList.remove('open');
+    }
+
+    function populateServePlayersSelect() {
+      const srvTeam = document.getElementById('serveTeamSelect').value === 'B' ? 'B' : 'A';
+      const rcvTeam = srvTeam === 'A' ? 'B' : 'A';
+      const srvSel = document.getElementById('serverPlayerSelect');
+      const rcvSel = document.getElementById('receiverPlayerSelect');
+
+      srvSel.innerHTML = '';
+      state.teams[srvTeam].players.forEach((p, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = p;
+        srvSel.appendChild(opt);
+      });
+      srvSel.value = String(Math.min(state.serverIdx || 0, state.teams[srvTeam].players.length - 1));
+
+      rcvSel.innerHTML = '';
+      state.teams[rcvTeam].players.forEach((p, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = p;
+        rcvSel.appendChild(opt);
+      });
+      rcvSel.value = String(Math.min(state.receiverIdx || 0, state.teams[rcvTeam].players.length - 1));
+    }
+
+    function applyServeModal() {
+      if (!claimOwnCourtIfNeeded(false)) return;
+      pushUndoSnapshot();
+
+      const srvTeam = document.getElementById('serveTeamSelect').value === 'B' ? 'B' : 'A';
+      const rcvTeam = srvTeam === 'A' ? 'B' : 'A';
+      const sIdx = Number(document.getElementById('serverPlayerSelect').value) || 0;
+      const rIdx = Number(document.getElementById('receiverPlayerSelect').value) || 0;
+
+      if (serveModalState.isNewGameTransition) {
+        if (document.getElementById('serveSwapSidesCheck').checked) {
+          const tmp = state.sides.left;
+          state.sides.left = state.sides.right;
+          state.sides.right = tmp;
+        }
+        state.currentGame = serveModalState.targetGame;
+        state.score = { A: 0, B: 0 };
+        state.gameOver = false;
+        state.interval11Done = false;
+        state.game3SwitchedAt11 = false;
+        state.lastEvent = null;
+        activeSheetTab = state.currentGame;
+      }
+
+      state.servingTeam = srvTeam;
+      state.serverIdx = sIdx;
+      state.receiverIdx = rIdx;
+
+      if (state.mode === 'doubles') {
+        const boxKey = (state.score[srvTeam] % 2 === 0) ? 'right' : 'left';
+        const otherKey = boxKey === 'right' ? 'left' : 'right';
+        state.teams[srvTeam].courtPos[boxKey] = sIdx;
+        state.teams[srvTeam].courtPos[otherKey] = sIdx === 0 ? 1 : 0;
+        state.teams[rcvTeam].courtPos[boxKey] = rIdx;
+        state.teams[rcvTeam].courtPos[otherKey] = rIdx === 0 ? 1 : 0;
+      }
+
+      if (serveModalState.isNewGameTransition) {
+        state.games[state.currentGame] = createEmptyGameRecord(
+          state.currentGame, srvTeam, sIdx, rcvTeam, rIdx, state.sides
+        );
+        showToast(`Satz ${state.currentGame} gestartet!`);
+      } else {
+        // Bei Stand 0:0 (vor dem ersten Punkt) auch S / R im Satzbogen aktualisieren
+        if (state.score.A === 0 && state.score.B === 0) {
+          const gRec = getActiveGameRecord();
+          gRec.startServer = { team: srvTeam, playerIdx: sIdx };
+          gRec.startReceiver = { team: rcvTeam, playerIdx: rIdx };
+        }
+        showToast('Aufschlag & Position aktualisiert.');
+      }
+
+      closeServeModal();
+      renderAll();
+    }
+
+    function updateMetaField(field, value) {
+      ensureMeta();
+      if (field === 'feldNr') {
+        const trimmed = String(value || '').trim();
+        state.meta.feldNr = value;
+        if (trimmed) {
+          const normalized = normalizeCourtLabel(trimmed);
+          if (!isCourtOwnedByOther(normalized)) {
+            liveCourtName = normalized;
+            renderTopBar();
+          }
+        }
+      } else {
+        state.meta[field] = value;
+      }
+      hasUserInteractedLocally = true;
+      scheduleDebouncedSave(600);
+    }
+
+    /* ======================== ARCHIV ======================== */
+    function archiveCurrentMatch(silent = false) {
+      ensureMeta();
+      const record = {
+        id: state.matchId || ('m_' + Date.now().toString(36)),
+        ownerUid: getEffectiveDeviceId(),
+        savedAt: new Date().toISOString(),
+        matchSeconds,
+        courtLabel: liveCourtName,
+        state: JSON.parse(JSON.stringify(state))
+      };
+
+      archiveRecords = archiveRecords.filter(item => item.id !== record.id);
+      archiveRecords.unshift(record);
+      if (archiveRecords.length > 60) archiveRecords = archiveRecords.slice(0, 60);
+      saveLocalArchiveStorage();
+
+      if (window.CloudSync && cloudConnected) {
+        window.CloudSync.saveArchiveRecord(record);
+      }
+
+      renderTopBar();
+      if (document.getElementById('archiveModal').classList.contains('open')) {
+        renderArchiveList();
+      }
+      if (!silent) showToast('Spiel im Archiv gespeichert.');
+    }
+
+    function openArchiveModal() {
+      confirmDeleteArchiveId = null;
+      confirmClearAllArchive = false;
+      renderArchiveList();
+      document.getElementById('archiveModal').classList.add('open');
+    }
+
+    function closeArchiveModal() {
+      document.getElementById('archiveModal').classList.remove('open');
+    }
+
+    function getGameScoresSummary(st) {
+      const parts = [];
+      [1, 2, 3].forEach(g => {
+        const rec = st.games && st.games[g];
+        if (rec && (rec.scoreA > 0 || rec.scoreB > 0 || rec.winner)) {
+          parts.push(`${rec.scoreA}:${rec.scoreB}`);
+        }
+      });
+      return parts.length ? parts.join(', ') : `${st.score.A}:${st.score.B}`;
+    }
+
+    function renderArchiveList() {
+      const box = document.getElementById('archiveListContainer');
+      const clearBtn = document.getElementById('btnClearAllArchive');
+      if (clearBtn) {
+        clearBtn.textContent = confirmClearAllArchive
+          ? '⚠️ Wirklich alle eigenen löschen?'
+          : '🗑 Eigene Einträge löschen';
+      }
+
+      if (!archiveRecords.length) {
+        box.innerHTML = '<div class="status-box">Noch keine Spiele im Archiv gespeichert.</div>';
+        return;
+      }
+
+      box.innerHTML = archiveRecords.map(item => {
+        const st = item.state;
+        const scores = getGameScoresSummary(st);
+        const dateLabel = (st.meta && st.meta.datum) ? st.meta.datum : '';
+        const courtLbl = item.courtLabel || (st.meta && st.meta.feldNr) || '';
+        const isConfirming = confirmDeleteArchiveId === item.id;
+        return `
+          <div class="archive-item">
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:900;font-size:14px;">${escapeHtml(st.teams.A.code)} vs. ${escapeHtml(st.teams.B.code)}</div>
+              <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(scores)} · ${escapeHtml(courtLbl)} ${escapeHtml(dateLabel)}</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-secondary" onclick="loadArchivedMatch('${escapeHtml(item.id)}')">Laden</button>
+              <button class="btn-danger" onclick="deleteArchivedMatch('${escapeHtml(item.id)}')">${isConfirming ? 'Bestätigen?' : '🗑'}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function loadArchivedMatch(id) {
+      const entry = archiveRecords.find(item => item.id === id);
+      if (!entry || !entry.state) return;
+      if (matchTimerRunning) toggleMatchTimer(false, true);
+      closeInterval(false);
+
+      state = JSON.parse(JSON.stringify(entry.state));
+      ensureMeta();
+      state.ownerUid = getEffectiveDeviceId();
+      matchSeconds = Number(entry.matchSeconds) || 0;
+      activeSheetTab = state.currentGame || 1;
+      historyStack = [];
+      hasUserInteractedLocally = true;
+      hasOwnActiveMatch = true;
+
+      closeArchiveModal();
+      showToast('Archiviertes Spiel geladen.');
+      renderAll();
+    }
+
+    function deleteArchivedMatch(id) {
+      if (confirmDeleteArchiveId !== id) {
+        confirmDeleteArchiveId = id;
+        renderArchiveList();
+        return;
+      }
+      confirmDeleteArchiveId = null;
+      archiveRecords = archiveRecords.filter(item => item.id !== id);
+      saveLocalArchiveStorage();
+      if (window.CloudSync && cloudConnected) {
+        window.CloudSync.deleteArchiveRecord(id);
+      }
+      renderTopBar();
+      renderArchiveList();
+      showToast('Archiv-Eintrag gelöscht.');
+    }
+
+    function clearOwnArchive() {
+      if (!confirmClearAllArchive) {
+        confirmClearAllArchive = true;
+        renderArchiveList();
+        return;
+      }
+      confirmClearAllArchive = false;
+      const myIds = new Set([localDeviceId, cloudUserId].filter(Boolean));
+      const toRemove = archiveRecords.filter(item => !item.ownerUid || myIds.has(item.ownerUid));
+      const removeIds = new Set(toRemove.map(i => i.id));
+      archiveRecords = archiveRecords.filter(item => !removeIds.has(item.id));
+      saveLocalArchiveStorage();
+      if (window.CloudSync && cloudConnected) {
+        removeIds.forEach(id => window.CloudSync.deleteArchiveRecord(id));
+      }
+      renderTopBar();
+      renderArchiveList();
+      showToast('Eigene Archiv-Einträge gelöscht.');
+    }
+
+    /* ======================== LIVE MODAL & SHARE LINKS ======================== */
+    function buildShareUrl(courtLabel) {
+      const cid = sanitizeCourtDocId(courtLabel || liveCourtName);
+      try {
+        const base = window.location.href.split('?')[0].split('#')[0];
+        if (cloudConnected) {
+          return `${base}?live=${encodeURIComponent(cid)}`;
+        }
+        if (p2pHostCode) {
+          return `${base}?room=${encodeURIComponent(p2pHostCode)}`;
+        }
+        return `${base}?live=${encodeURIComponent(cid)}`;
+      } catch (_) {
+        return `?live=${encodeURIComponent(cid)}`;
+      }
+    }
+
+    function openLiveModal() {
+      if (!cloudConnected) initP2pHostIfNeeded();
+      renderLiveModal();
+      document.getElementById('liveModal').classList.add('open');
+    }
+
+    function closeLiveModal() {
+      document.getElementById('liveModal').classList.remove('open');
+    }
+
+    function renderLiveModal() {
+      const diag = document.getElementById('liveDiagnosticBox');
+      if (diag) {
+        if (cloudConnected) {
+          diag.className = 'status-box ok';
+          diag.innerHTML = `<strong>✅ Cloud-Live aktiv (Firebase)</strong><br>Feld: <strong>${escapeHtml(liveCourtName)}</strong> · Sendung: <strong>${liveBroadcastEnabled ? 'AN' : 'AUS'}</strong>${lastLiveErrorMsg ? '<br><span style="color:#fca5a5;">Hinweis: ' + escapeHtml(lastLiveErrorMsg) + '</span>' : ''}`;
+        } else {
+          diag.className = lastLiveErrorMsg ? 'status-box err' : 'status-box';
+          diag.innerHTML = `<strong>⚠️ Cloud-Live nicht aktiv (Lokal / Direkt-Live)</strong><br>${escapeHtml(lastLiveErrorMsg || 'Kein Firebase-Projekt verbunden – nutzen Sie Direkt-Live per Code oder konfigurieren Sie Firebase unten.')}`;
+        }
+      }
+
+      const chipsEl = document.getElementById('liveCourtChips');
+      if (chipsEl) {
+        chipsEl.innerHTML = PRESET_COURTS.map(cName => {
+          const isCurrent = sanitizeCourtDocId(cName) === sanitizeCourtDocId(liveCourtName);
+          const occupied = isCourtOwnedByOther(cName);
+          const cls = isCurrent ? 'court-chip active' : (occupied ? 'court-chip occupied' : 'court-chip');
+          return `<button class="${cls}" onclick="selectLiveCourt('${escapeHtml(cName)}')">${escapeHtml(cName)}${occupied ? ' 🔒' : ''}</button>`;
+        }).join('');
+      }
+
+      document.getElementById('liveCustomCourtInput').value = liveCourtName;
+      document.getElementById('liveShareUrlInput').value = buildShareUrl(liveCourtName);
+
+      const toggleBtn = document.getElementById('btnToggleBroadcast');
+      if (toggleBtn) {
+        toggleBtn.textContent = liveBroadcastEnabled ? 'Live-Sendung: AN' : 'Live-Sendung: AUS';
+        toggleBtn.className = liveBroadcastEnabled ? 'btn-success' : 'btn-secondary';
+      }
+
+      const p2pBox = document.getElementById('p2pHostInfoBox');
+      if (p2pBox) {
+        if (!cloudConnected && p2pHostCode) {
+          p2pBox.style.display = 'block';
+          p2pBox.innerHTML = `<strong>Direkt-Live-Code (P2P):</strong> <span style="font-size:16px;font-weight:900;color:#7dd3fc;letter-spacing:0.1em;">${escapeHtml(p2pHostCode)}</span><br><span style="color:var(--text-muted);">Zuschauer können diesen Code in der Live-Anzeige eingeben.</span>`;
+        } else {
+          p2pBox.style.display = 'none';
+        }
+      }
+
+      const cfgInput = document.getElementById('firebaseConfigInput');
+      if (cfgInput && !cfgInput.value) {
+        try {
+          const saved = localStorage.getItem(STORAGE_FIREBASE_CFG_KEY);
+          if (saved) cfgInput.value = saved;
+        } catch (_) {}
+      }
+    }
+
+    function selectLiveCourt(courtLabel) {
+      const normalized = normalizeCourtLabel(courtLabel);
+      if (isCourtOwnedByOther(normalized)) {
+        showToast(`${normalized} wird bereits von einem anderen Gerät benutzt.`);
+        return;
+      }
+      const oldCid = sanitizeCourtDocId(liveCourtName);
+      if (oldCid !== sanitizeCourtDocId(normalized)) {
+        if (window.CloudSync && cloudConnected && liveCourtsMap[oldCid] && liveCourtsMap[oldCid].controllerUid === cloudUserId) {
+          window.CloudSync.removeLiveCourt(oldCid);
+        }
+        delete liveCourtsMap[oldCid];
+      }
+      liveCourtName = normalized;
+      ensureMeta();
+      state.meta.feldNr = liveCourtName;
+      hasUserInteractedLocally = true;
+      saveToStorage();
+      renderAll();
+      renderLiveModal();
+      showToast(`Aktives Feld gewechselt auf ${liveCourtName}.`);
+    }
+
+    function applyCustomCourtName() {
+      const val = document.getElementById('liveCustomCourtInput').value.trim();
+      if (!val) return;
+      selectLiveCourt(val);
+    }
+
+    function toggleLiveBroadcast() {
+      liveBroadcastEnabled = !liveBroadcastEnabled;
+      if (liveBroadcastEnabled) {
+        hasUserInteractedLocally = true;
+        publishCurrentCourtLive();
+      }
+      saveToStorage();
+      renderTopBar();
+      renderLiveModal();
+      showToast(liveBroadcastEnabled ? 'Live-Übertragung aktiviert.' : 'Live-Übertragung pausiert.');
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => showToast('Link markieren & manuell kopieren: ' + text));
+      } else {
+        showToast('Link: ' + text);
+      }
+    }
+
+    function copyShareLink() {
+      const url = document.getElementById('liveShareUrlInput').value;
+      copyTextToClipboard(url, 'Zuschauer-Link kopiert!');
+    }
+
+    function saveManualFirebaseConfig() {
+      const raw = document.getElementById('firebaseConfigInput').value.trim();
+      if (!raw) {
+        showToast('Bitte zuerst ein Firebase-Config-Objekt einfügen.');
+        return;
+      }
+      try {
+        // Erlaubt sowohl reines JSON als auch kopierten JS-Block "const firebaseConfig = { ... };"
+        const jsonCandidate = raw
+          .replace(/^[\s\S]*?(\{[\s\S]*\})[\s\S]*$/, '$1')
+          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+          .replace(/'/g, '"')
+          .replace(/,\s*}/g, '}');
+        const parsed = JSON.parse(jsonCandidate);
+        if (!parsed.apiKey || !parsed.projectId) {
+          showToast('Ungültige Konfiguration: apiKey und projectId werden benötigt.');
+          return;
+        }
+        localStorage.setItem(STORAGE_FIREBASE_CFG_KEY, JSON.stringify(parsed));
+        showToast('Firebase-Konfiguration gespeichert – verbinde…');
+        if (window.CloudSync && window.CloudSync.reinitWithConfig) {
+          window.CloudSync.reinitWithConfig(parsed);
+        }
+      } catch (err) {
+        showToast('Konfiguration konnte nicht gelesen werden. Bitte JSON-Format prüfen.');
+      }
+    }
+
+    function clearManualFirebaseConfig() {
+      try { localStorage.removeItem(STORAGE_FIREBASE_CFG_KEY); } catch (_) {}
+      document.getElementById('firebaseConfigInput').value = '';
+      showToast('Gespeicherte Cloud-Konfiguration entfernt.');
+    }
+
+    /* =========================================================================
+       9. RENDERING: TOP BAR, SCOREBOARD, COURT SVG, SCORESHEET
+       ========================================================================= */
+    function renderTopBar() {
+      document.getElementById('modePill').textContent = state.mode === 'singles' ? 'Einzel' : 'Doppel';
+      document.getElementById('timerDisplay').textContent = formatDuration(matchSeconds);
+      document.getElementById('archiveCountBadge').textContent = String(archiveRecords.length);
+
+      const liveBtn = document.getElementById('btnLiveStatus');
+      const liveLbl = document.getElementById('liveStatusLabel');
+      if (cloudConnected && liveBroadcastEnabled) {
+        liveBtn.className = 'top-btn live-ok';
+        liveLbl.textContent = `${liveCourtName} · LIVE`;
+      } else if (lastLiveErrorMsg && !cloudConnected) {
+        liveBtn.className = 'top-btn live-err';
+        liveLbl.textContent = `${liveCourtName} · Lokal`;
+      } else {
+        liveBtn.className = 'top-btn live-warn';
+        liveLbl.textContent = `${liveCourtName} · ${liveBroadcastEnabled ? 'Direkt' : 'AUS'}`;
+      }
+    }
+
+    function renderScoreboard() {
+      const leftKey = state.sides.left;
+      const rightKey = state.sides.right;
+      const leftTeam = state.teams[leftKey];
+      const rightTeam = state.teams[rightKey];
+
+      const leftCard = document.getElementById('leftScoreCard');
+      const rightCard = document.getElementById('rightScoreCard');
+
+      leftCard.className = `score-card team-${leftKey}${state.servingTeam === leftKey && !state.matchOver ? ' serving' : ''}`;
+      rightCard.className = `score-card team-${rightKey}${state.servingTeam === rightKey && !state.matchOver ? ' serving' : ''}`;
+
+      document.getElementById('leftTeamCode').textContent = leftTeam.code;
+      document.getElementById('leftTeamPlayers').textContent = leftTeam.players.join(' / ');
+      document.getElementById('leftGamesWon').textContent = String(leftTeam.gamesWon);
+      document.getElementById('leftScoreNum').textContent = String(state.score[leftKey]);
+      document.getElementById('leftServeBadge').classList.toggle('hidden', state.servingTeam !== leftKey || state.matchOver);
+
+      document.getElementById('rightTeamCode').textContent = rightTeam.code;
+      document.getElementById('rightTeamPlayers').textContent = rightTeam.players.join(' / ');
+      document.getElementById('rightGamesWon').textContent = String(rightTeam.gamesWon);
+      document.getElementById('rightScoreNum').textContent = String(state.score[rightKey]);
+      document.getElementById('rightServeBadge').classList.toggle('hidden', state.servingTeam !== rightKey || state.matchOver);
+
+      const lockScoring = state.gameOver || state.matchOver;
+      document.getElementById('btnScoreLeft').disabled = lockScoring;
+      document.getElementById('btnScoreRight').disabled = lockScoring;
+
+      const nextBtn = document.getElementById('btnNextGame');
+      nextBtn.classList.toggle('show', state.gameOver && !state.matchOver);
+      nextBtn.textContent = `▶ Satz ${state.currentGame + 1} starten`;
+
+      document.getElementById('announceText').textContent = getAnnouncementText(state);
+
+      // Set-Pills
+      const pills = [];
+      [1, 2, 3].forEach(g => {
+        const rec = state.games[g];
+        if (rec) {
+          const isCur = g === state.currentGame && !state.matchOver;
+          pills.push(`<span class="set-pill${isCur ? ' current' : ''}">S${g}: ${rec.scoreA}:${rec.scoreB}</span>`);
+        }
+      });
+      document.getElementById('setPillsRow').innerHTML = pills.join('');
+    }
+
+    function buildCourtSvgMarkup(st) {
+      const leftKey = st.sides.left;
+      const rightKey = st.sides.right;
+      const srvTeam = st.servingTeam;
+      const rcvTeam = srvTeam === 'A' ? 'B' : 'A';
+      const srvScore = st.score[srvTeam];
+      const srvBoxKey = (srvScore % 2 === 0) ? 'right' : 'left'; // 'right' = even, 'left' = odd
+
+      // Geometrie aus Schiedsrichter-Perspektive:
+      // Linkes Team blickt nach RECHTS -> sein rechtes Aufschlagfeld ist UNTEN (y=120..210), sein linkes ist OBEN (y=30..120).
+      // Rechtes Team blickt nach LINKS -> sein rechtes Aufschlagfeld ist OBEN (y=30..120), sein linkes ist UNTEN (y=120..210).
+      const getPlayersForBoxes = (teamKey) => {
+        const t = st.teams[teamKey];
+        if (st.mode === 'singles') {
+          const singleBox = srvBoxKey;
+          return {
+            right: singleBox === 'right' ? { name: t.players[0], idx: 0 } : null,
+            left: singleBox === 'left' ? { name: t.players[0], idx: 0 } : null
+          };
+        }
+        return {
+          right: { name: t.players[t.courtPos.right] || '', idx: t.courtPos.right },
+          left: { name: t.players[t.courtPos.left] || '', idx: t.courtPos.left }
+        };
+      };
+
+      const leftBoxes = getPlayersForBoxes(leftKey);
+      const rightBoxes = getPlayersForBoxes(rightKey);
+
+      const slots = [
+        // Left team TOP = Left team's LEFT service court (odd)
+        { teamKey: leftKey, boxKey: 'left', player: leftBoxes.left, x: 135, y: 78, rx: 50, ry: 34, rw: 185, rh: 84 },
+        // Left team BOTTOM = Left team's RIGHT service court (even)
+        { teamKey: leftKey, boxKey: 'right', player: leftBoxes.right, x: 135, y: 162, rx: 50, ry: 122, rw: 185, rh: 84 },
+        // Right team TOP = Right team's RIGHT service court (even)
+        { teamKey: rightKey, boxKey: 'right', player: rightBoxes.right, x: 465, y: 78, rx: 365, ry: 34, rw: 185, rh: 84 },
+        // Right team BOTTOM = Right team's LEFT service court (odd)
+        { teamKey: rightKey, boxKey: 'left', player: rightBoxes.left, x: 465, y: 162, rx: 365, ry: 122, rw: 185, rh: 84 }
+      ];
+
+      let srvPoint = null;
+      let rcvPoint = null;
+
+      const slotEls = slots.map(sl => {
+        if (!sl.player) return '';
+        const isServer = !st.matchOver && sl.teamKey === srvTeam && sl.boxKey === srvBoxKey;
+        const isReceiver = !st.matchOver && sl.teamKey === rcvTeam && sl.boxKey === srvBoxKey;
+        if (isServer) srvPoint = { x: sl.x, y: sl.y };
+        if (isReceiver) rcvPoint = { x: sl.x, y: sl.y };
+
+        const highlight = isServer
+          ? `<rect x="${sl.rx}" y="${sl.ry}" width="${sl.rw}" height="${sl.rh}" rx="6" fill="rgba(250,204,21,0.22)" stroke="#facc15" stroke-width="2.5" />`
+          : isReceiver
+            ? `<rect x="${sl.rx}" y="${sl.ry}" width="${sl.rw}" height="${sl.rh}" rx="6" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4" />`
+            : '';
+
+        const badge = isServer
+          ? `<circle cx="${sl.x - 56}" cy="${sl.y}" r="13" fill="#facc15" /><text x="${sl.x - 56}" y="${sl.y + 4.5}" text-anchor="middle" font-size="13" font-weight="900" fill="#0f172a">S</text>`
+          : isReceiver
+            ? `<circle cx="${sl.x - 56}" cy="${sl.y}" r="13" fill="#38bdf8" /><text x="${sl.x - 56}" y="${sl.y + 4.5}" text-anchor="middle" font-size="13" font-weight="900" fill="#0f172a">R</text>`
+            : '';
+
+        const shortName = sl.player.name.length > 15 ? sl.player.name.slice(0, 14) + '…' : sl.player.name;
+        const tagFill = sl.teamKey === 'A' ? '#93c5fd' : '#fdba74';
+
+        return `
+          ${highlight}
+          ${badge}
+          <text x="${sl.x + (badge ? 10 : 0)}" y="${sl.y + 5}" text-anchor="middle" font-size="13.5" font-weight="800" fill="#ffffff">${escapeHtml(shortName)}</text>
+          <text x="${sl.x + (badge ? 10 : 0)}" y="${sl.y + 22}" text-anchor="middle" font-size="10" font-weight="700" fill="${tagFill}">${sl.boxKey === 'right' ? 'Rechts (Gerade)' : 'Links (Ungerade)'}</text>
+        `;
+      }).join('');
+
+      const arrowEl = (srvPoint && rcvPoint)
+        ? `<line x1="${srvPoint.x}" y1="${srvPoint.y}" x2="${rcvPoint.x}" y2="${rcvPoint.y}" stroke="#fde047" stroke-width="2.5" stroke-dasharray="7 5" opacity="0.88" marker-end="url(#srvArrow)" />`
+        : '';
+
+      return `
+        <svg class="court-svg" viewBox="0 0 600 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Badminton Spielfeld">
+          <defs>
+            <marker id="srvArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#fde047" />
+            </marker>
+          </defs>
+          <rect x="0" y="0" width="600" height="240" rx="10" fill="#14532d" />
+          <rect x="24" y="16" width="552" height="208" fill="#15803d" stroke="#ffffff" stroke-width="2.5" />
+          <!-- Einzel-Seitenlinien -->
+          <line x1="24" y1="34" x2="576" y2="34" stroke="#ffffff" stroke-width="1.5" opacity="0.85" />
+          <line x1="24" y1="206" x2="576" y2="206" stroke="#ffffff" stroke-width="1.5" opacity="0.85" />
+          <!-- Doppel-Aufschlaglinien hinten -->
+          <line x1="50" y1="16" x2="50" y2="224" stroke="#ffffff" stroke-width="1.5" opacity="0.85" />
+          <line x1="550" y1="16" x2="550" y2="224" stroke="#ffffff" stroke-width="1.5" opacity="0.85" />
+          <!-- Kurze Aufschlaglinien -->
+          <line x1="235" y1="16" x2="235" y2="224" stroke="#ffffff" stroke-width="1.8" />
+          <line x1="365" y1="16" x2="365" y2="224" stroke="#ffffff" stroke-width="1.8" />
+          <!-- Mittellinien der Aufschlagfelder -->
+          <line x1="24" y1="120" x2="235" y2="120" stroke="#ffffff" stroke-width="1.8" />
+          <line x1="365" y1="120" x2="576" y2="120" stroke="#ffffff" stroke-width="1.8" />
+          <!-- Netz -->
+          <line x1="300" y1="8" x2="300" y2="232" stroke="#f8fafc" stroke-width="4" stroke-dasharray="6 4" />
+          <text x="300" y="236" text-anchor="middle" font-size="9.5" font-weight="800" fill="#cbd5e1">NETZ</text>
+          ${arrowEl}
+          ${slotEls}
+        </svg>
+      `;
+    }
+
+    function renderCourtDiagram() {
+      document.getElementById('courtSvgContainer').innerHTML = buildCourtSvgMarkup(state);
+      const srv = state.servingTeam;
+      const even = (state.score[srv] % 2 === 0);
+      document.getElementById('courtStatusHint').textContent =
+        `${state.teams[srv].code}: ${state.score[srv]} (${even ? 'gerade → rechts' : 'ungerade → links'})`;
+    }
+
+    function renderMetaInputs() {
+      ensureMeta();
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && document.activeElement !== el) el.value = val || '';
+      };
+      setVal('metaTurnier', state.meta.turnier);
+      setVal('metaSpielNr', state.meta.spielNr);
+      setVal('metaFeldNr', state.meta.feldNr || liveCourtName);
+      setVal('metaDatum', state.meta.datum);
+      setVal('metaBeginn', state.meta.beginn);
+      setVal('metaEnde', state.meta.ende);
+      setVal('metaSchiedsrichter', state.meta.schiedsrichter);
+      setVal('metaAufschlagrichter', state.meta.aufschlagrichter);
+
+      const summary = document.getElementById('matchResultSummary');
+      if (summary) {
+        summary.textContent = state.matchOver && state.winner
+          ? `Sieger: ${state.teams[state.winner].code} (${getGameScoresSummary(state)})`
+          : `Satz ${state.currentGame} · ${state.teams.A.gamesWon}:${state.teams.B.gamesWon} Sätze`;
+      }
+    }
+
+    function selectSheetTab(gameNum) {
+      activeSheetTab = gameNum;
+      renderScoreSheet();
+    }
+
+    function buildScoreSheetTableHtml(st, gameNum, isPrint = false) {
+      const gRec = st.games && st.games[gameNum];
+      const rows = [];
+      ['A', 'B'].forEach(tKey => {
+        st.teams[tKey].players.forEach((pName, idx) => {
+          rows.push({ teamKey: tKey, idx, name: pName });
+        });
+      });
+
+      const events = gRec ? (gRec.events || []) : [];
+      const minCols = isPrint ? 36 : Math.max(18, events.length + 2);
+      const totalCols = Math.max(minCols, events.length + 1);
+
+      const tableClass = isPrint ? 'print-table' : 'bwf-table';
+      let html = `<table class="${tableClass}"><tbody>`;
+
+      rows.forEach((row, rIndex) => {
+        const divider = (rIndex === st.teams.A.players.length) ? ' team-divider' : '';
+        const rowCls = isPrint ? '' : `team-row-${row.teamKey}${divider}`;
+        html += `<tr class="${rowCls}">`;
+        html += `<td class="${isPrint ? 'p-name' : 'player-col'}">${escapeHtml(row.name)}</td>`;
+
+        // Spalte 0: Start S / R
+        let startCell = '';
+        let startCls = '';
+        if (gRec) {
+          if (gRec.startServer.team === row.teamKey && gRec.startServer.playerIdx === row.idx) {
+            startCell = 'S';
+            startCls = 'cell-srv';
+          } else if (gRec.startReceiver.team === row.teamKey && gRec.startReceiver.playerIdx === row.idx) {
+            startCell = 'R';
+            startCls = 'cell-rcv';
+          }
+        }
+        html += `<td class="${startCls}">${startCell}</td>`;
+
+        for (let c = 0; c < totalCols; c++) {
+          const ev = events[c];
+          if (!ev) {
+            html += '<td></td>';
+            continue;
+          }
+          const matchesRow = ev.team === row.teamKey && (ev.playerIdx === row.idx || (st.mode === 'singles' && row.idx === 0));
+          if (!matchesRow) {
+            html += '<td></td>';
+            continue;
+          }
+          if (ev.type === 'point') {
+            const ptVal = row.teamKey === 'A' ? ev.scoreA : ev.scoreB;
+            html += `<td class="cell-pt">${ptVal}</td>`;
+          } else if (ev.type === 'warning') {
+            html += '<td class="cell-card-W">W</td>';
+          } else if (ev.type === 'fault') {
+            html += '<td class="cell-card-F">F</td>';
+          } else if (ev.type === 'disqualified') {
+            html += '<td class="cell-card-D">D</td>';
+          } else if (ev.type === 'injury') {
+            html += '<td class="cell-card-I">I</td>';
+          } else if (ev.type === 'let') {
+            html += '<td class="cell-card-L">L</td>';
+          } else {
+            html += '<td></td>';
+          }
+        }
+        html += '</tr>';
+      });
+
+      html += '</tbody></table>';
+      return html;
+    }
+
+    function renderScoreSheet() {
+      [1, 2, 3].forEach(g => {
+        const btn = document.getElementById(`tabGame${g}`);
+        if (!btn) return;
+        const rec = state.games && state.games[g];
+        btn.classList.toggle('active', activeSheetTab === g);
+        btn.textContent = rec ? `Satz ${g} (${rec.scoreA}:${rec.scoreB})` : `Satz ${g}`;
+      });
+
+      const container = document.getElementById('scoreSheetContainer');
+      container.innerHTML = buildScoreSheetTableHtml(state, activeSheetTab, false);
+      container.scrollLeft = container.scrollWidth;
+
+      // Ereignis-Protokoll (Karten, Let, Verletzungen)
+      const logBox = document.getElementById('eventLogBox');
+      const gRec = state.games && state.games[activeSheetTab];
+      const special = gRec
+        ? (gRec.events || []).filter(e => e.type !== 'point')
+        : [];
+      if (!special.length) {
+        logBox.innerHTML = '<div style="color:var(--text-muted);">Keine besonderen Vorkommnisse (Karten / Verletzungen / Let) in diesem Satz.</div>';
+      } else {
+        const mapLbl = { warning: '🟨 Verwarnung (W)', fault: '🟥 Fehler (F)', disqualified: '⬛ Disqualifikation (D)', injury: '🚑 Verletzung (I)', let: '🔄 Let' };
+        logBox.innerHTML = special.map(ev => {
+          const pName = (state.teams[ev.team] && state.teams[ev.team].players[ev.playerIdx]) || ev.team;
+          return `<div class="event-log-item"><strong>${mapLbl[ev.type] || ev.type}</strong> · ${escapeHtml(pName)} bei ${ev.scoreA}:${ev.scoreB}${ev.note ? ' – ' + escapeHtml(ev.note) : ''} <span style="color:var(--text-muted);">(${escapeHtml(ev.time || '')})</span></div>`;
+        }).join('');
+      }
+    }
+
+    function printScoreSheet() {
+      ensureMeta();
+      const m = state.meta;
+      const printEl = document.getElementById('printArea');
+      const gamesHtml = [1, 2, 3].map(g => {
+        const rec = state.games[g];
+        const title = rec ? `Satz ${g} — Ergebnis: ${rec.scoreA} : ${rec.scoreB}` : `Satz ${g} — nicht gespielt`;
+        return `<div class="print-game-title">${escapeHtml(title)}</div>${buildScoreSheetTableHtml(state, g, true)}`;
+      }).join('');
+
+      printEl.innerHTML = `
+        <div class="print-head">
+          <div>
+            <div style="font-size:18px;font-weight:900;">Badminton Spielbericht (BWF)</div>
+            <div style="font-size:12px;">${escapeHtml(state.teams.A.code)} (${escapeHtml(state.teams.A.players.join(' / '))}) vs. ${escapeHtml(state.teams.B.code)} (${escapeHtml(state.teams.B.players.join(' / '))})</div>
+          </div>
+          <div style="font-size:13px;font-weight:900;">Endstand: ${escapeHtml(getGameScoresSummary(state))}</div>
+        </div>
+        <div class="print-meta">
+          <div><strong>Turnier:</strong> ${escapeHtml(m.turnier)}</div>
+          <div><strong>Spiel-Nr.:</strong> ${escapeHtml(m.spielNr)}</div>
+          <div><strong>Feld:</strong> ${escapeHtml(m.feldNr || liveCourtName)}</div>
+          <div><strong>Datum:</strong> ${escapeHtml(m.datum)}</div>
+          <div><strong>Beginn / Ende:</strong> ${escapeHtml(m.beginn)} – ${escapeHtml(m.ende)}</div>
+          <div><strong>Dauer:</strong> ${formatDuration(matchSeconds)}</div>
+          <div><strong>Schiedsrichter:</strong> ${escapeHtml(m.schiedsrichter)}</div>
+          <div><strong>Aufschlagrichter:</strong> ${escapeHtml(m.aufschlagrichter)}</div>
+        </div>
+        ${gamesHtml}
+        <div class="print-sigs">
+          <div class="print-sig-line">Schiedsrichter (${escapeHtml(m.schiedsrichter || 'Unterschrift')})</div>
+          <div class="print-sig-line">Aufschlagrichter (${escapeHtml(m.aufschlagrichter || 'Unterschrift')})</div>
+          <div class="print-sig-line">Turnierleitung / Referee</div>
+        </div>
+      `;
+      window.print();
+    }
+
+    function renderAll() {
+      ensureMeta();
+      renderTopBar();
+      renderScoreboard();
+      renderCourtDiagram();
+      renderMetaInputs();
+      renderScoreSheet();
+      saveToStorage();
+      if (tvOverlayOpen) renderTvOverlay();
+    }
+
+    /* =========================================================================
+       10. TV / LIVE-ANZEIGE OVERLAY & VOLLBILD
+       ========================================================================= */
+    function getSortedLiveCourts() {
+      const entries = Object.values(liveCourtsMap).filter(c => c && c.state);
+      const myCid = sanitizeCourtDocId(liveCourtName);
+      const myId = getEffectiveDeviceId();
+      const isPureSpectatorLink = Boolean((initialLiveCourtParam || initialRoomParam) && !hasOwnActiveMatch);
+
+      if (!isPureSpectatorLink && !liveCourtsMap[myCid] && (entries.length === 0 || hasOwnActiveMatch || !cloudConnected)) {
+        const now = Date.now();
+        entries.push({
+          courtId: myCid,
+          courtLabel: liveCourtName,
+          matchSeconds,
+          timerRunning: matchTimerRunning && !state.matchOver,
+          timerSyncedAt: now,
+          updatedAt: now,
+          controllerUid: myId,
+          state
+        });
+      }
+      return entries.sort((a, b) =>
+        String(a.courtLabel || '').localeCompare(String(b.courtLabel || ''), 'de', { numeric: true })
+      );
+    }
+
+    function updateTvLiveClocks() {
+      if (!tvOverlayOpen) return;
+      const clockEls = document.querySelectorAll('#tvBody .tv-live-clock[data-court-id]');
+      if (!clockEls.length) return;
+      const courts = getSortedLiveCourts();
+      const byId = new Map(courts.map(c => [c.courtId, c]));
+      clockEls.forEach(el => {
+        const cid = el.getAttribute('data-court-id');
+        const entry = byId.get(cid);
+        if (entry) {
+          el.textContent = '⏱ ' + formatDuration(computeLiveCourtSeconds(entry));
+        }
+      });
+    }
+
+    function startTvClockTicker() {
+      if (tvClockHandle) clearInterval(tvClockHandle);
+      tvClockHandle = setInterval(updateTvLiveClocks, 1000);
+    }
+
+    function stopTvClockTicker() {
+      if (tvClockHandle) {
+        clearInterval(tvClockHandle);
+        tvClockHandle = null;
+      }
+    }
+
+    function openTvOverlay(courtId = '') {
+      tvOverlayOpen = true;
+      tvSelectedCourtId = courtId || '';
+      const ov = document.getElementById('tvOverlay');
+      ov.classList.add('open');
+      ov.setAttribute('aria-hidden', 'false');
+      renderTvOverlay();
+      startTvClockTicker();
+    }
+
+    function handleTvBackAction() {
+      if (tvPseudoFullscreen || document.fullscreenElement || document.webkitFullscreenElement) {
+        toggleFullscreen(true);
+      }
+      tvOverlayOpen = false;
+      stopTvClockTicker();
+      const ov = document.getElementById('tvOverlay');
+      ov.classList.remove('open', 'tv-fs-mode');
+      ov.setAttribute('aria-hidden', 'true');
+    }
+
+    function selectTvCourt(courtId) {
+      tvSelectedCourtId = courtId || '';
+      tvShowCourtDiagram = false;
+      tvShowScoreSheet = false;
+      renderTvOverlay();
+    }
+
+    function toggleTvCourtDiagram() {
+      tvShowCourtDiagram = !tvShowCourtDiagram;
+      if (tvShowCourtDiagram) tvShowScoreSheet = false;
+      renderTvOverlay();
+    }
+
+    function toggleTvScoreSheet() {
+      tvShowScoreSheet = !tvShowScoreSheet;
+      if (tvShowScoreSheet) tvShowCourtDiagram = false;
+      renderTvOverlay();
+    }
+
+    function copyCurrentTvShareLink() {
+      const courts = getSortedLiveCourts();
+      const selected = courts.find(c => c.courtId === tvSelectedCourtId);
+      const url = buildShareUrl(selected ? selected.courtLabel : liveCourtName);
+      copyTextToClipboard(url, 'Live-Link kopiert!');
+    }
+
+    function renderTvOverlay() {
+      const body = document.getElementById('tvBody');
+      if (!body) return;
+
+      const courts = getSortedLiveCourts();
+      const selected = tvSelectedCourtId ? courts.find(c => c.courtId === tvSelectedCourtId) : null;
+
+      const titleEl = document.getElementById('tvTitleText');
+      const btnAll = document.getElementById('btnTvAllCourts');
+      const btnDiag = document.getElementById('btnTvToggleDiag');
+      const btnSheet = document.getElementById('btnTvToggleSheet');
+      const btnShare = document.getElementById('btnTvShare');
+
+      if (!selected) {
+        if (titleEl) titleEl.textContent = `Alle aktiven Felder (${courts.length})`;
+        if (btnAll) btnAll.style.display = 'none';
+        if (btnDiag) btnDiag.style.display = 'none';
+        if (btnSheet) btnSheet.style.display = 'none';
+        if (btnShare) btnShare.style.display = 'none';
+
+        let statusNoticeHtml = '';
+        if (tvSelectedCourtId) {
+          if (!cloudInitDone && !p2pConnectedRoom) {
+            statusNoticeHtml = '<div class="tv-empty-box">⏳ Verbinde mit Live-Übertragung…</div>';
+          } else {
+            statusNoticeHtml = '<div class="tv-empty-box" style="border-color:rgba(250,204,21,0.5);color:#fde68a;">Für das gewählte Feld läuft derzeit kein aktives Live-Spiel.</div>';
+          }
+        }
+
+        let connectBarHtml = '';
+        if (!cloudConnected) {
+          connectBarHtml = `
+            <div class="tv-connect-bar">
+              <div>
+                <div style="font-size:13px;font-weight:900;color:#7dd3fc;">Direkt-Live per Code verbinden (ohne Cloud)</div>
+                <div style="font-size:12px;color:#cbd5e1;font-weight:600;">${escapeHtml(p2pClientStatus || 'Geben Sie den 6-stelligen Live-Code vom Schiedsrichter-Gerät ein.')}</div>
+              </div>
+              <div class="tv-connect-form">
+                <input id="tvLiveCodeInput" class="tv-code-input" type="text" maxlength="8" placeholder="CODE" value="${escapeHtml(p2pConnectedRoom)}" onkeydown="if(event.key==='Enter') connectP2pFromInput();">
+                <button class="top-btn primary" onclick="connectP2pFromInput()">Verbinden</button>
+              </div>
+            </div>
+          `;
+        }
+
+        if (courts.length === 0) {
+          body.innerHTML = connectBarHtml + (statusNoticeHtml || '<div class="tv-empty-box">Derzeit läuft kein aktives Live-Spiel.</div>');
+          return;
+        }
+
+        const cardsHtml = courts.map(c => {
+          const st = c.state;
+          const leftKey = st.sides ? st.sides.left : 'A';
+          const rightKey = st.sides ? st.sides.right : 'B';
+          const liveClockStr = formatDuration(computeLiveCourtSeconds(c));
+          const renderRow = (tKey) => {
+            const t = st.teams[tKey];
+            const isSrv = st.servingTeam === tKey && !st.matchOver;
+            return `
+              <div class="tv-court-row${isSrv ? ' serving' : ''}">
+                <div class="tv-court-team">
+                  <div class="tv-court-code">${isSrv ? '🏸 ' : ''}${escapeHtml(t.code)}</div>
+                  <div class="tv-court-players">${escapeHtml(t.players.join(' / '))}</div>
+                </div>
+                <div style="font-size:16px;font-weight:900;color:#94a3b8;padding:0 6px;">${t.gamesWon}</div>
+                <div class="tv-court-pts">${st.score[tKey]}</div>
+              </div>
+            `;
+          };
+          return `
+            <div class="tv-court-card" onclick="selectTvCourt('${escapeHtml(c.courtId)}')">
+              <div class="tv-court-head">
+                <span>${escapeHtml(c.courtLabel)} · Satz ${st.currentGame || 1}</span>
+                <span><span class="tv-live-clock" data-court-id="${escapeHtml(c.courtId)}">⏱ ${liveClockStr}</span> · ${escapeHtml(getGameScoresSummary(st))}</span>
+              </div>
+              ${renderRow(leftKey)}
+              ${renderRow(rightKey)}
+            </div>
+          `;
+        }).join('');
+
+        body.innerHTML = `${statusNoticeHtml}${connectBarHtml}<div class="tv-courts-grid">${cardsHtml}</div>`;
+        return;
+      }
+
+      // Einzel-Feld Großansicht
+      const st = selected.state;
+      const liveClockStr = formatDuration(computeLiveCourtSeconds(selected));
+      if (titleEl) titleEl.textContent = `${selected.courtLabel} · Satz ${st.currentGame || 1}`;
+      if (btnAll) btnAll.style.display = 'inline-flex';
+      if (btnDiag) btnDiag.style.display = 'inline-flex';
+      if (btnSheet) btnSheet.style.display = 'inline-flex';
+      if (btnShare) btnShare.style.display = 'inline-flex';
+
+      const leftKey = st.sides ? st.sides.left : 'A';
+      const rightKey = st.sides ? st.sides.right : 'B';
+
+      const buildSide = (tKey) => {
+        const t = st.teams[tKey];
+        const isSrv = st.servingTeam === tKey && !st.matchOver;
+        return `
+          <div class="tv-giant-side team-${tKey}${isSrv ? ' serving' : ''}">
+            <div style="width:100%;min-width:0;">
+              <div class="tv-giant-team-code">${isSrv ? '🏸 ' : ''}${escapeHtml(t.code)}</div>
+              <div class="tv-giant-players">${escapeHtml(t.players.join(' / '))}</div>
+            </div>
+            <div class="tv-giant-score">${st.score[tKey]}</div>
+            <div class="tv-giant-sets">
+              <span class="set-pill current">Sätze: ${t.gamesWon}</span>
+            </div>
+          </div>
+        `;
+      };
+
+      const extraPanel = tvShowCourtDiagram
+        ? `<div class="court-wrap" style="max-width:760px;margin:0 auto;width:100%;">${buildCourtSvgMarkup(st)}</div>`
+        : tvShowScoreSheet
+          ? `<div class="sheet-scroll" style="background:#0b1220;">${buildScoreSheetTableHtml(st, st.currentGame || 1, false)}</div>`
+          : '';
+
+      const metaInfo = [
+        selected.courtLabel,
+        st.meta && st.meta.turnier,
+        st.meta && st.meta.spielNr ? `Spiel ${st.meta.spielNr}` : '',
+        `Satz ${st.currentGame || 1}`
+      ].filter(Boolean).join(' · ');
+
+      body.innerHTML = `
+        <div class="tv-giant-wrap${extraPanel ? ' has-extra' : ''}">
+          <div class="tv-giant-meta">
+            <span>${escapeHtml(metaInfo)}</span>
+            <span><span class="tv-live-clock" data-court-id="${escapeHtml(selected.courtId)}">⏱ ${liveClockStr}</span> · ${escapeHtml(getGameScoresSummary(st))}</span>
+          </div>
+          <div class="tv-giant-board">
+            ${buildSide(leftKey)}
+            ${buildSide(rightKey)}
+          </div>
+          <div class="tv-giant-announce">${escapeHtml(getAnnouncementText(st))}</div>
+          ${extraPanel}
+        </div>
+      `;
+    }
+
+    function toggleFullscreen(forTv = false) {
+      const ov = document.getElementById('tvOverlay');
+      const isNativeFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+
+      if (forTv && tvOverlayOpen) {
+        if (tvPseudoFullscreen || isNativeFs) {
+          tvPseudoFullscreen = false;
+          ov.classList.remove('tv-fs-mode');
+          if (isNativeFs) {
+            const exit = document.exitFullscreen || document.webkitExitFullscreen;
+            if (exit) { try { exit.call(document); } catch (_) {} }
+          }
+        } else {
+          tvPseudoFullscreen = true;
+          ov.classList.add('tv-fs-mode');
+          const req = ov.requestFullscreen || ov.webkitRequestFullscreen;
+          if (req) { try { req.call(ov); } catch (_) {} }
+        }
+        return;
+      }
+
+      // Vollbild für Hauptansicht
+      if (isNativeFs) {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) { try { exit.call(document); } catch (_) {} }
+      } else {
+        const root = document.documentElement;
+        const req = root.requestFullscreen || root.webkitRequestFullscreen;
+        if (req) {
+          try { req.call(root); } catch (_) { showToast('Vollbild wird von diesem Browser eingeschränkt.'); }
+        } else {
+          showToast('Auf iPhone Safari bitte im Live-Anzeige-Modus „Vollbild“ nutzen.');
+        }
+      }
+    }
+
+    function syncFullscreenButtons() {
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      const mainBtn = document.getElementById('btnMainFullscreen');
+      if (mainBtn) mainBtn.textContent = isFs ? '✕ Vollbild' : '⛶ Vollbild';
+      if (!isFs && tvOverlayOpen && !tvPseudoFullscreen) {
+        document.getElementById('tvOverlay').classList.remove('tv-fs-mode');
+      }
+    }
+    document.addEventListener('fullscreenchange', syncFullscreenButtons);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenButtons);
+
+    /* =========================================================================
+       11. CLOUD CALLBACKS (VOM FIREBASE-MODUL AUFGERUFEN)
+       ========================================================================= */
+    window.onCloudReady = function(info) {
+      cloudInitDone = true;
+      cloudConnected = Boolean(info && info.connected);
+      cloudUserId = (info && info.userId) ? info.userId : '';
+      if (cloudConnected) {
+        lastLiveErrorMsg = '';
+        if (hasOwnActiveMatch && liveBroadcastEnabled) {
+          if (!state.ownerUid || state.ownerUid === localDeviceId) {
+            state.ownerUid = cloudUserId;
+          }
+          publishCurrentCourtLive();
+        }
+      }
+      renderTopBar();
+      if (document.getElementById('liveModal').classList.contains('open')) renderLiveModal();
+      if (tvOverlayOpen) renderTvOverlay();
+    };
+
+    window.onCloudError = function(message, silentToast = false) {
+      cloudInitDone = true;
+      lastLiveErrorMsg = String(message || 'Unbekannter Cloud-Fehler');
+      lastLiveErrorTime = Date.now();
+      renderTopBar();
+      if (document.getElementById('liveModal').classList.contains('open')) renderLiveModal();
+      if (!silentToast) showToast('Live-Sync-Fehler: ' + lastLiveErrorMsg);
+    };
+
+    window.onCloudPrivateSessionLoaded = function(session) {
+      if (!session || !session.state || hasUserInteractedLocally) return;
+      state = session.state;
+      ensureMeta();
+      matchSeconds = Number(session.matchSeconds) || 0;
+      activeSheetTab = Number(session.activeSheetTab) || state.currentGame || 1;
+      liveCourtName = session.liveCourtName || state.meta.feldNr || 'Feld 1';
+      liveBroadcastEnabled = typeof session.liveBroadcastEnabled === 'boolean' ? session.liveBroadcastEnabled : true;
+      hasOwnActiveMatch = Boolean(session.hasOwnActiveMatch || hasMatchActivity(state));
+      renderAll();
+    };
+
+    window.onCloudLiveCourtsUpdate = function(courtsObj) {
+      liveCourtsMap = courtsObj || {};
+
+      // Falls unser aktuelles Feld durch ein anderes Gerät belegt ist und wir noch nicht gezählt haben,
+      // wähle automatisch ein freies Standard-Feld (OHNE automatisch in die Live-Anzeige zu springen!)
+      if (!hasOwnActiveMatch && !hasUserInteractedLocally && isCourtOwnedByOther(liveCourtName)) {
+        const freeCourt = PRESET_COURTS.find(c => !isCourtOwnedByOther(c));
+        if (freeCourt) {
+          liveCourtName = freeCourt;
+          ensureMeta();
+          state.meta.feldNr = freeCourt;
+          renderTopBar();
+          renderMetaInputs();
+        }
+      }
+
+      if (tvOverlayOpen) renderTvOverlay();
+      if (document.getElementById('liveModal').classList.contains('open')) renderLiveModal();
+    };
+
+    window.onCloudArchiveUpdate = function(list) {
+      const parsed = [];
+      (list || []).forEach(item => {
+        if (!item || !item.id) return;
+        let parsedState = null;
+        try { parsedState = item.stateJson ? JSON.parse(item.stateJson) : null; } catch (_) {}
+        if (parsedState) {
+          parsed.push({
+            id: item.id,
+            ownerUid: item.ownerUid || '',
+            savedAt: item.savedAt || new Date().toISOString(),
+            matchSeconds: Number(item.matchSeconds) || 0,
+            courtLabel: item.courtLabel || '',
+            state: parsedState
+          });
+        }
+      });
+
+      const mergedMap = new Map();
+      archiveRecords.forEach(item => { if (item && item.id) mergedMap.set(item.id, item); });
+      parsed.forEach(item => { mergedMap.set(item.id, item); });
+      archiveRecords = Array.from(mergedMap.values()).slice(0, 60);
+      saveLocalArchiveStorage();
+
+      renderTopBar();
+      if (document.getElementById('archiveModal').classList.contains('open')) renderArchiveList();
+    };
+
+    /* =========================================================================
+       12. GLOBALER FEHLERSCHUTZ & APP-START
+       ========================================================================= */
+    window.addEventListener('error', (ev) => {
+      if (ev && ev.message) {
+        console.error('App-Fehler:', ev.message);
+      }
+    });
+
+    loadLocalStorageState();
+    initLocalBroadcastChannel();
+    renderAll();
+
+    // Direktes Öffnen der Live-Anzeige NUR bei explizitem URL-Parameter (?live=... oder ?room=...)
+    if (initialLiveCourtParam) {
+      openTvOverlay(sanitizeCourtDocId(initialLiveCourtParam));
+    } else if (initialRoomParam) {
+      connectToP2pRoom(initialRoomParam);
+    }
+  </script>
+
+  <!-- ======================== FIREBASE CLOUD-SYNC MODULE ======================== -->
+  <script type="module">
+    /**
+     * Lädt die Firebase-Konfiguration automatisch in dieser Reihenfolge:
+     * 1) Direkt hier eingetragene MANUAL_FIREBASE_CONFIG (falls vorhanden)
+     * 2) Im Gerät gespeicherte Konfiguration (über Live-Menü -> Cloud-Verbindung)
+     * 3) Automatisch von Firebase Hosting unter /__/firebase/init.json (z. B. bmte-sf.web.app)
+     */
+    const MANUAL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBBnEYOWX2JlFgRL5PtG4bY75e-YYiGB-k",
+      authDomain: "bmte-sf.firebaseapp.com",
+      projectId: "bmte-sf",
+      storageBucket: "bmte-sf.firebasestorage.app",
+      messagingSenderId: "214237762725",
+      appId: "1:214237762725:web:f4d63110e06a36476d694c",
+      measurementId: "G-3T9BZBYCM6"
+    };
+
+    let app = null;
+    let db = null;
+    let auth = null;
+    let uid = '';
+    let unsubLive = null;
+    let unsubArchive = null;
+
+    async function resolveFirebaseConfig() {
+      if (MANUAL_FIREBASE_CONFIG && MANUAL_FIREBASE_CONFIG.apiKey && MANUAL_FIREBASE_CONFIG.projectId) {
+        return MANUAL_FIREBASE_CONFIG;
+      }
+      try {
+        const saved = localStorage.getItem('bwf_spielbericht_firebase_cfg_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+        }
+      } catch (_) {}
+
+      if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+        try {
+          const res = await fetch('/__/firebase/init.json', { cache: 'no-store' });
+          if (res.ok) {
+            const cfg = await res.json();
+            if (cfg && cfg.apiKey && cfg.projectId) return cfg;
+          }
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    async function initCloudSync(explicitConfig = null) {
+      try {
+        const cfg = explicitConfig || await resolveFirebaseConfig();
+        if (!cfg) {
+          if (window.onCloudReady) window.onCloudReady({ connected: false, userId: '' });
+          return;
+        }
+
+        const [
+          { initializeApp, getApps, deleteApp },
+          { getAuth, signInAnonymously },
+          { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, onSnapshot }
+        ] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js')
+        ]);
+
+        if (unsubLive) { unsubLive(); unsubLive = null; }
+        if (unsubArchive) { unsubArchive(); unsubArchive = null; }
+        for (const existing of getApps()) {
+          await deleteApp(existing);
+        }
+
+        app = initializeApp(cfg);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        const cred = await signInAnonymously(auth);
+        uid = cred.user.uid;
+
+        window.CloudSync = {
+          reinitWithConfig: (newCfg) => initCloudSync(newCfg),
+          async publishLiveCourt(courtId, payload) {
+            if (!db || !uid) return;
+            try {
+              const now = Date.now();
+              await setDoc(doc(db, 'live_courts', courtId), {
+                courtId,
+                courtLabel: payload.courtLabel || courtId,
+                matchSeconds: Number(payload.matchSeconds) || 0,
+                timerRunning: Boolean(payload.timerRunning),
+                timerSyncedAt: Number(payload.timerSyncedAt) || now,
+                updatedAt: now,
+                controllerUid: uid,
+                stateJson: JSON.stringify(payload.state)
+              });
+            } catch (err) {
+              if (window.onCloudError) window.onCloudError('Publish: ' + (err.code || err.message));
+            }
+          },
+          async removeLiveCourt(courtId) {
+            if (!db || !uid) return;
+            try {
+              await deleteDoc(doc(db, 'live_courts', courtId));
+            } catch (_) {}
+          },
+          async savePrivateSession(sessionData) {
+            if (!db || !uid) return;
+            try {
+              await setDoc(doc(db, 'private_sessions', uid), {
+                uid,
+                updatedAt: Date.now(),
+                payloadJson: JSON.stringify(sessionData)
+              });
+            } catch (err) {
+              if (window.onCloudError) window.onCloudError('Session-Save: ' + (err.code || err.message), true);
+            }
+          },
+          async clearPrivateSession() {
+            if (!db || !uid) return;
+            try { await deleteDoc(doc(db, 'private_sessions', uid)); } catch (_) {}
+          },
+          async saveArchiveRecord(record) {
+            if (!db || !uid) return;
+            try {
+              await setDoc(doc(db, 'match_archive', record.id), {
+                id: record.id,
+                ownerUid: uid,
+                savedAt: record.savedAt || new Date().toISOString(),
+                matchSeconds: Number(record.matchSeconds) || 0,
+                courtLabel: record.courtLabel || '',
+                stateJson: JSON.stringify(record.state)
+              });
+            } catch (_) {}
+          },
+          async deleteArchiveRecord(id) {
+            if (!db || !uid) return;
+            try { await deleteDoc(doc(db, 'match_archive', id)); } catch (_) {}
+          }
+        };
+
+        // Bestehende private Sitzung laden (falls vorhanden)
+        try {
+          const snap = await getDoc(doc(db, 'private_sessions', uid));
+          if (snap.exists() && snap.data().payloadJson) {
+            const parsed = JSON.parse(snap.data().payloadJson);
+            if (window.onCloudPrivateSessionLoaded) window.onCloudPrivateSessionLoaded(parsed);
+          }
+        } catch (_) {}
+
+        // Echtzeit-Listener für alle aktiven Live-Felder
+        unsubLive = onSnapshot(collection(db, 'live_courts'), (snapshot) => {
+          const map = {};
+          snapshot.forEach(docSnap => {
+            const d = docSnap.data();
+            if (!d || !d.stateJson) return;
+            try {
+              map[docSnap.id] = {
+                courtId: docSnap.id,
+                courtLabel: d.courtLabel || docSnap.id,
+                matchSeconds: Number(d.matchSeconds) || 0,
+                timerRunning: Boolean(d.timerRunning),
+                timerSyncedAt: Number(d.timerSyncedAt || d.updatedAt) || Date.now(),
+                updatedAt: Number(d.updatedAt) || Date.now(),
+                controllerUid: d.controllerUid || '',
+                state: JSON.parse(d.stateJson)
+              };
+            } catch (_) {}
+          });
+          if (window.onCloudLiveCourtsUpdate) window.onCloudLiveCourtsUpdate(map);
+        }, (err) => {
+          if (window.onCloudError) window.onCloudError('Live-Listener: ' + (err.code || err.message));
+        });
+
+        // Echtzeit-Listener für Archiv
+        unsubArchive = onSnapshot(collection(db, 'match_archive'), (snapshot) => {
+          const list = [];
+          snapshot.forEach(docSnap => {
+            const d = docSnap.data();
+            if (d && d.id) list.push(d);
+          });
+          list.sort((a, b) => String(b.savedAt || '').localeCompare(String(a.savedAt || '')));
+          if (window.onCloudArchiveUpdate) window.onCloudArchiveUpdate(list);
+        }, () => {});
+
+        if (window.onCloudReady) window.onCloudReady({ connected: true, userId: uid });
+      } catch (err) {
+        if (window.onCloudError) window.onCloudError('Cloud-Init: ' + (err.code || err.message));
+      }
+    }
+
+    // Erlaube manuelle Verbindung auch vor erstem Cloud-Start
+    window.CloudSync = {
+      reinitWithConfig: (newCfg) => initCloudSync(newCfg)
+    };
+
+    initCloudSync();
+  </script>
+</body>
+</html>
