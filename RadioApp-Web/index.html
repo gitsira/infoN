@@ -8,6 +8,10 @@
   <meta name="apple-mobile-web-app-title" content="radio" />
   <meta name="theme-color" content="#0B0D14" />
   <title>BW Radio — Live-Radio</title>
+  <link rel="preconnect" href="https://liveradio.swr.de" crossorigin />
+  <link rel="preconnect" href="https://streams.antenne1.de" crossorigin />
+  <link rel="preconnect" href="https://swr-swr3-live.cast.addradio.de" crossorigin />
+  <link rel="preconnect" href="https://de1.api.radio-browser.info" crossorigin />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
   <link rel="icon" type="image/png" href="icon-192.png" />
@@ -865,6 +869,7 @@
             "https://streams.antenne1.de/a1stg/mp3-192/web/"
           ],
           standard: [
+            "https://streams.antenne1.de/a1stg/aac-128/web/",
             "https://streams.antenne1.de/a1stg/mp3-192/web/",
             "https://streams.antenne1.de/a1stg/mp3-128/web/"
           ],
@@ -1007,7 +1012,7 @@
       el.style.setProperty("--badge-primary", station.primary);
       el.style.setProperty("--badge-secondary", station.secondary);
       if (station.favicon) {
-        el.innerHTML = `<img src="${escapeHtml(station.favicon)}" alt="" onerror="this.remove(); this.parentElement.textContent='${escapeHtml(station.shortBadge)}';" />`;
+        el.innerHTML = `<img src="${escapeHtml(station.favicon)}" alt="" loading="lazy" decoding="async" onerror="this.remove(); this.parentElement.textContent='${escapeHtml(station.shortBadge)}';" />`;
       } else {
         el.textContent = station.shortBadge;
       }
@@ -1542,6 +1547,12 @@
     renderHero();
     renderStations();
     updateMediaSession();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
