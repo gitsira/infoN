@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="radio" />
+  <meta name="theme-color" content="#0B0D14" />
+  <title>BW Radio — SWR3 & antenne 1</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #0B0D14;
+      --surface: rgba(255, 255, 255, 0.06);
+      --surface-hover: rgba(255, 255, 255, 0.10);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #FFFFFF;
+      --text-muted: rgba(255, 255, 255, 0.65);
+      --primary: #E62E2D;
+      --secondary: #FF6B35;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      background-image:
+        radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--primary) 26%, transparent) 0%, color-mix(in srgb, var(--secondary) 9%, transparent) 38%, transparent 70%);
+      background-attachment: fixed;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      padding: calc(16px + var(--safe-top)) 20px calc(32px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: rgba(255, 255, 255, 0.58);
+      text-transform: uppercase;
+    }
+
+    .brand-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 2px 0 0;
+      letter-spacing: -0.3px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 0;
+      background: rgba(255, 255, 255, 0.10);
+      color: rgba(255, 255, 255, 0.9);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .pill-btn.active {
+      color: var(--primary);
+    }
+
+    .quality-select {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 0;
+      background: rgba(255, 255, 255, 0.10);
+      color: rgba(255, 255, 255, 0.92);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .quality-select option {
+      background: #161A26;
+      color: #fff;
+    }
+
+    /* Now Playing Card (clean, no equalizer animation, no ON AIR row) */
+    .now-card {
+      background: var(--surface);
+      border: 1.2px solid color-mix(in srgb, var(--primary) 50%, rgba(255, 255, 255, 0.1));
+      border-radius: 28px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .now-main {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .badge {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--badge-primary), var(--badge-secondary));
+      box-shadow: 0 6px 18px color-mix(in srgb, var(--badge-primary) 38%, transparent);
+    }
+
+    .badge-lg {
+      width: 92px;
+      height: 92px;
+      border-radius: 22px;
+      font-size: 26px;
+    }
+
+    .badge-sm {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      font-size: 16px;
+    }
+
+    .now-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .station-name {
+      font-size: 26px;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .station-freq {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.62);
+    }
+
+    .track-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.88);
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .track-artist {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.62);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .error-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: rgba(255, 59, 48, 0.18);
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .error-banner.visible {
+      display: flex;
+    }
+
+    .retry-btn {
+      flex-shrink: 0;
+      border: 0;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Transport Controls */
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 34px;
+      padding: 4px 0;
+    }
+
+    .ctrl-secondary {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(255, 255, 255, 0.09);
+      color: rgba(255, 255, 255, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .ctrl-secondary:active {
+      transform: scale(0.93);
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .ctrl-play {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 0;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--primary) 46%, transparent);
+    }
+
+    .ctrl-play:active {
+      transform: scale(0.95);
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Stations List */
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      color: rgba(255, 255, 255, 0.52);
+      text-transform: uppercase;
+      padding: 0 4px;
+      margin-bottom: 10px;
+    }
+
+    .station-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .station-row {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #fff;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .station-row:active {
+      transform: scale(0.985);
+    }
+
+    .station-row.selected {
+      background: color-mix(in srgb, var(--row-primary) 16%, transparent);
+      border-color: color-mix(in srgb, var(--row-primary) 72%, transparent);
+      border-width: 1.5px;
+    }
+
+    .row-meta {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .row-title-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .row-name {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .row-freq-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.78);
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+    }
+
+    .row-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-status {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+    }
+
+    /* Volume Bar */
+    .volume-card {
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .volume-slider {
+      flex: 1;
+      accent-color: var(--primary);
+      height: 4px;
+      cursor: pointer;
+    }
+
+    .ios-volume-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      flex: 1;
+      text-align: center;
+    }
+
+    /* Install Hint Banner (iPhone Safari only, hidden in standalone PWA) */
+    .install-tip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.72);
+      line-height: 1.4;
+    }
+
+    .install-tip.visible {
+      display: flex;
+    }
+
+    .install-tip button {
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    /* Modal Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 460px;
+      background: #141824;
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      padding: 16px 20px calc(24px + var(--safe-bottom));
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+      margin: 0 auto 14px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .sheet-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .sheet-done {
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sheet-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sheet-item {
+      width: 100%;
+      border: 0;
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .sheet-item:active {
+      background: rgba(255, 255, 255, 0.12);
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="top-bar">
+      <div>
+        <div class="brand-eyebrow">BW RADIO</div>
+        <h1 class="brand-title">Live Stream</h1>
+      </div>
+      <div class="top-actions">
+        <select id="qualitySelect" class="quality-select" aria-label="Stream Quality">
+          <option value="high">High</option>
+          <option value="standard" selected>Standard</option>
+          <option value="saver">Data Saver</option>
+        </select>
+        <button id="sleepBtn" class="pill-btn" aria-label="Sleep Timer">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span id="sleepBadge" style="display:none; font-variant-numeric: tabular-nums;"></span>
+        </button>
+      </div>
+    </header>
+
+    <section class="now-card" aria-label="Now Playing">
+      <div class="now-main">
+        <div id="heroBadge" class="badge badge-lg">SWR3</div>
+        <div class="now-info">
+          <h2 id="heroName" class="station-name">SWR3</h2>
+          <div id="heroFreq" class="station-freq">98.4 MHz • Baden-Baden</div>
+          <div id="heroTitle" class="track-title">Einfach gute Musik</div>
+          <div id="heroArtist" class="track-artist" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div id="errorBanner" class="error-banner">
+        <span id="errorText">Stream unavailable.</span>
+        <button id="retryBtn" class="retry-btn">Retry</button>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Playback Controls">
+      <button id="prevBtn" class="ctrl-secondary" aria-label="Previous Station">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+      </button>
+
+      <button id="playBtn" class="ctrl-play" aria-label="Play or Stop">
+        <svg id="playIcon" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" style="margin-left:3px;"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="stopIcon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        <div id="loadingSpinner" class="spinner" style="display:none;"></div>
+      </button>
+
+      <button id="nextBtn" class="ctrl-secondary" aria-label="Next Station">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+      </button>
+    </section>
+
+    <section>
+      <div class="section-label">STATIONS</div>
+      <div id="stationList" class="station-list"></div>
+    </section>
+
+    <section class="volume-card" id="volumeCard">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="opacity:0.6;"><path d="M3 9v6h4l5 5V4L7 9H3z"/></svg>
+      <input id="volumeSlider" class="volume-slider" type="range" min="0" max="1" step="0.02" value="1" aria-label="Volume" />
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" style="opacity:0.6;"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+    </section>
+
+    <div id="installTip" class="install-tip">
+      <span>Mẹo iPhone: bấm <strong>Chia sẻ (Share)</strong> → <strong>Thêm vào MH chính (Add to Home Screen)</strong> để dùng như app native.</span>
+      <button id="dismissTip" aria-label="Close">×</button>
+    </div>
+  </main>
+
+  <div id="sleepModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Sleep Timer">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3 class="sheet-title">Sleep Timer</h3>
+        <button id="closeSleepBtn" class="sheet-done">Done</button>
+      </div>
+      <div id="sleepOptions" class="sheet-list"></div>
+    </div>
+  </div>
+
+  <audio id="radioAudio" preload="none" playsinline></audio>
+
+  <script>
+    const STATIONS = [
+      {
+        id: "swr3",
+        name: "SWR3",
+        shortBadge: "SWR3",
+        subtitle: "Einfach gute Musik",
+        frequency: "98.4 MHz",
+        region: "Baden-Baden",
+        primary: "#E62E2D",
+        secondary: "#FF6B35",
+        streams: {
+          high: [
+            "https://liveradio.swr.de/sw282p3/swr3/play.mp3",
+            "https://swr-swr3-live.sslcast.addradio.de/swr/swr3/live/mp3/128/stream.mp3"
+          ],
+          standard: [
+            "https://liveradio.swr.de/sw282p3/swr3/play.mp3",
+            "https://swr-swr3-live.cast.addradio.de/swr/swr3/live/aac/96/stream.aac"
+          ],
+          saver: [
+            "https://swr-swr3-live.cast.addradio.de/swr/swr3/live/aac/48/stream.aac",
+            "https://liveradio.swr.de/sw282p3/swr3/play.mp3"
+          ]
+        },
+        fallback: [
+          "https://liveradio.swr.de/sw282p3/swr3/play.mp3",
+          "https://liveradio.swr.de/sw331ch/swr3/",
+          "https://swr-swr3-live.sslcast.addradio.de/swr/swr3/live/mp3/128/stream.mp3"
+        ]
+      },
+      {
+        id: "antenne1",
+        name: "antenne 1",
+        shortBadge: "A1",
+        subtitle: "Die beste Musik für Baden-Württemberg",
+        frequency: "101.3 MHz",
+        region: "Stuttgart",
+        primary: "#FFB800",
+        secondary: "#0066FF",
+        streams: {
+          high: [
+            "https://streams.antenne1.de/a1stg/mp3-256/web/",
+            "https://streams.antenne1.de/a1stg/mp3-192/web/"
+          ],
+          standard: [
+            "https://streams.antenne1.de/a1stg/mp3-192/web/",
+            "https://streams.antenne1.de/a1stg/mp3-128/web/"
+          ],
+          saver: [
+            "https://streams.antenne1.de/a1stg/aac-64/web/",
+            "https://streams.antenne1.de/a1stg/aac-128/web/"
+          ]
+        },
+        fallback: [
+          "https://streams.antenne1.de/a1stg/mp3-192/web/",
+          "https://streams.antenne1.de/a1stg/mp3-128/web/",
+          "https://streams.antenne1.de/a1stg/aac-128/web/"
+        ]
+      }
+    ];
+
+    const SLEEP_CHOICES = [
+      { label: "Off", minutes: null },
+      { label: "15 Minutes", minutes: 15 },
+      { label: "30 Minutes", minutes: 30 },
+      { label: "45 Minutes", minutes: 45 },
+      { label: "60 Minutes", minutes: 60 }
+    ];
+
+    const audio = document.getElementById("radioAudio");
+    const heroBadge = document.getElementById("heroBadge");
+    const heroName = document.getElementById("heroName");
+    const heroFreq = document.getElementById("heroFreq");
+    const heroTitle = document.getElementById("heroTitle");
+    const heroArtist = document.getElementById("heroArtist");
+    const errorBanner = document.getElementById("errorBanner");
+    const errorText = document.getElementById("errorText");
+    const retryBtn = document.getElementById("retryBtn");
+    const playBtn = document.getElementById("playBtn");
+    const playIcon = document.getElementById("playIcon");
+    const stopIcon = document.getElementById("stopIcon");
+    const loadingSpinner = document.getElementById("loadingSpinner");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const stationList = document.getElementById("stationList");
+    const qualitySelect = document.getElementById("qualitySelect");
+    const volumeCard = document.getElementById("volumeCard");
+    const volumeSlider = document.getElementById("volumeSlider");
+    const sleepBtn = document.getElementById("sleepBtn");
+    const sleepBadge = document.getElementById("sleepBadge");
+    const sleepModal = document.getElementById("sleepModal");
+    const closeSleepBtn = document.getElementById("closeSleepBtn");
+    const sleepOptions = document.getElementById("sleepOptions");
+    const installTip = document.getElementById("installTip");
+    const dismissTip = document.getElementById("dismissTip");
+
+    let currentStation = STATIONS.find(s => s.id === localStorage.getItem("radio_last_station")) || STATIONS[0];
+    let quality = localStorage.getItem("radio_stream_quality") || "standard";
+    if (!["high", "standard", "saver"].includes(quality)) quality = "standard";
+    qualitySelect.value = quality;
+
+    let playbackState = "stopped"; // stopped | connecting | playing | failed
+    let candidateURLs = [];
+    let candidateIndex = 0;
+    let connectTimer = null;
+    let sleepRemaining = null;
+    let sleepInterval = null;
+
+    // On iOS, hardware buttons control audio volume; replace slider with a clean note
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (isIOS) {
+      volumeCard.innerHTML = '<div class="ios-volume-note">Điều chỉnh âm lượng bằng nút cứng trên iPhone hoặc Control Center</div>';
+      const isStandalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+      if (!isStandalone && !localStorage.getItem("radio_tip_dismissed")) {
+        installTip.classList.add("visible");
+      }
+    }
+
+    dismissTip.addEventListener("click", () => {
+      installTip.classList.remove("visible");
+      localStorage.setItem("radio_tip_dismissed", "1");
+    });
+
+    function getCandidateURLs(station) {
+      const list = [...(station.streams[quality] || [])];
+      for (const u of station.fallback) {
+        if (!list.includes(u)) list.push(u);
+      }
+      return list;
+    }
+
+    function applyTheme() {
+      document.documentElement.style.setProperty("--primary", currentStation.primary);
+      document.documentElement.style.setProperty("--secondary", currentStation.secondary);
+    }
+
+    function renderHero() {
+      applyTheme();
+      heroBadge.textContent = currentStation.shortBadge;
+      heroBadge.style.setProperty("--badge-primary", currentStation.primary);
+      heroBadge.style.setProperty("--badge-secondary", currentStation.secondary);
+      heroName.textContent = currentStation.name;
+      heroFreq.textContent = `${currentStation.frequency} • ${currentStation.region}`;
+      heroTitle.textContent = currentStation.subtitle;
+      heroArtist.style.display = "none";
+
+      playIcon.style.display = playbackState === "stopped" || playbackState === "failed" ? "block" : "none";
+      stopIcon.style.display = playbackState === "playing" ? "block" : "none";
+      loadingSpinner.style.display = playbackState === "connecting" ? "block" : "none";
+
+      if (playbackState === "failed") {
+        errorBanner.classList.add("visible");
+      } else {
+        errorBanner.classList.remove("visible");
+      }
+    }
+
+    function renderStations() {
+      stationList.innerHTML = "";
+      STATIONS.forEach(st => {
+        const selected = st.id === currentStation.id;
+        const btn = document.createElement("button");
+        btn.className = "station-row" + (selected ? " selected" : "");
+        btn.style.setProperty("--row-primary", st.primary);
+
+        let statusHtml = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="rgba(255,255,255,0.45)" stroke="none"/></svg>`;
+        if (selected && playbackState === "connecting") {
+          statusHtml = `<div class="spinner" style="width:20px;height:20px;border-width:2.5px;border-top-color:${st.primary};"></div>`;
+        } else if (selected && playbackState === "playing") {
+          statusHtml = `<svg width="22" height="22" viewBox="0 0 24 24" fill="${st.primary}"><circle cx="12" cy="12" r="10"/><rect x="9" y="9" width="6" height="6" rx="1" fill="#0B0D14"/></svg>`;
+        } else if (selected) {
+          statusHtml = `<svg width="22" height="22" viewBox="0 0 24 24" fill="${st.primary}"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>`;
+        }
+
+        btn.innerHTML = `
+          <div class="badge badge-sm" style="--badge-primary:${st.primary};--badge-secondary:${st.secondary};">${st.shortBadge}</div>
+          <div class="row-meta">
+            <div class="row-title-line">
+              <span class="row-name">${st.name}</span>
+              <span class="row-freq-pill">${st.frequency}</span>
+            </div>
+            <div class="row-sub">${st.subtitle}</div>
+          </div>
+          <div class="row-status">${statusHtml}</div>
+        `;
+
+        btn.addEventListener("click", () => selectStation(st, true));
+        stationList.appendChild(btn);
+      });
+    }
+
+    function updateMediaSession() {
+      if (!("mediaSession" in navigator)) return;
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: currentStation.name,
+        artist: currentStation.subtitle,
+        album: `${currentStation.frequency} • ${currentStation.region}`,
+        artwork: [
+          { src: "icon-192.png", sizes: "192x192", type: "image/png" },
+          { src: "icon-512.png", sizes: "512x512", type: "image/png" }
+        ]
+      });
+      navigator.mediaSession.playbackState = playbackState === "playing" ? "playing" : "paused";
+      try {
+        navigator.mediaSession.setActionHandler("play", () => playStation(currentStation));
+        navigator.mediaSession.setActionHandler("pause", () => stopPlayback());
+        navigator.mediaSession.setActionHandler("stop", () => stopPlayback());
+        navigator.mediaSession.setActionHandler("previoustrack", () => prevStation());
+        navigator.mediaSession.setActionHandler("nexttrack", () => nextStation());
+      } catch (_) {}
+    }
+
+    function clearConnectTimer() {
+      if (connectTimer) {
+        clearTimeout(connectTimer);
+        connectTimer = null;
+      }
+    }
+
+    function startCandidate() {
+      clearConnectTimer();
+      if (candidateIndex >= candidateURLs.length) {
+        stopAudioElement();
+        playbackState = "failed";
+        errorText.textContent = `Không thể kết nối ${currentStation.name}. Thử bấm Retry.`;
+        renderHero();
+        renderStations();
+        updateMediaSession();
+        return;
+      }
+
+      const url = candidateURLs[candidateIndex];
+      playbackState = "connecting";
+      renderHero();
+      renderStations();
+      updateMediaSession();
+
+      audio.src = url;
+      audio.load();
+      const p = audio.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          // If play() rejects (network/codec), try next fallback URL
+          if (playbackState === "connecting") {
+            candidateIndex++;
+            startCandidate();
+          }
+        });
+      }
+
+      const attempt = candidateIndex;
+      connectTimer = setTimeout(() => {
+        if (playbackState === "connecting" && candidateIndex === attempt) {
+          candidateIndex++;
+          startCandidate();
+        }
+      }, 6500);
+    }
+
+    function stopAudioElement() {
+      clearConnectTimer();
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+    }
+
+    function playStation(station) {
+      currentStation = station;
+      localStorage.setItem("radio_last_station", station.id);
+      candidateURLs = getCandidateURLs(station);
+      candidateIndex = 0;
+      startCandidate();
+    }
+
+    function stopPlayback() {
+      stopAudioElement();
+      playbackState = "stopped";
+      renderHero();
+      renderStations();
+      updateMediaSession();
+    }
+
+    function selectStation(station, autoPlay = true) {
+      const same = station.id === currentStation.id;
+      currentStation = station;
+      localStorage.setItem("radio_last_station", station.id);
+
+      if (same) {
+        if (playbackState === "playing" || playbackState === "connecting") {
+          stopPlayback();
+        } else if (autoPlay) {
+          playStation(station);
+        }
+      } else {
+        if (autoPlay || playbackState === "playing" || playbackState === "connecting") {
+          playStation(station);
+        } else {
+          renderHero();
+          renderStations();
+          updateMediaSession();
+        }
+      }
+    }
+
+    function nextStation() {
+      const idx = STATIONS.findIndex(s => s.id === currentStation.id);
+      selectStation(STATIONS[(idx + 1) % STATIONS.length], true);
+    }
+
+    function prevStation() {
+      const idx = STATIONS.findIndex(s => s.id === currentStation.id);
+      selectStation(STATIONS[(idx - 1 + STATIONS.length) % STATIONS.length], true);
+    }
+
+    // Audio Element Events
+    audio.addEventListener("playing", () => {
+      clearConnectTimer();
+      playbackState = "playing";
+      renderHero();
+      renderStations();
+      updateMediaSession();
+    });
+
+    audio.addEventListener("waiting", () => {
+      if (playbackState === "playing") {
+        playbackState = "connecting";
+        renderHero();
+        renderStations();
+      }
+    });
+
+    audio.addEventListener("error", () => {
+      if (playbackState === "connecting" || playbackState === "playing") {
+        candidateIndex++;
+        startCandidate();
+      }
+    });
+
+    // UI Listeners
+    playBtn.addEventListener("click", () => {
+      if (playbackState === "playing" || playbackState === "connecting") {
+        stopPlayback();
+      } else {
+        playStation(currentStation);
+      }
+    });
+
+    prevBtn.addEventListener("click", prevStation);
+    nextBtn.addEventListener("click", nextStation);
+    retryBtn.addEventListener("click", () => playStation(currentStation));
+
+    qualitySelect.addEventListener("change", () => {
+      quality = qualitySelect.value;
+      localStorage.setItem("radio_stream_quality", quality);
+      if (playbackState === "playing" || playbackState === "connecting") {
+        playStation(currentStation);
+      }
+    });
+
+    if (volumeSlider) {
+      volumeSlider.addEventListener("input", () => {
+        audio.volume = parseFloat(volumeSlider.value);
+      });
+    }
+
+    // Sleep Timer
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function renderSleepBadge() {
+      if (sleepRemaining !== null) {
+        sleepBadge.textContent = formatTime(sleepRemaining);
+        sleepBadge.style.display = "inline";
+        sleepBtn.classList.add("active");
+      } else {
+        sleepBadge.style.display = "none";
+        sleepBtn.classList.remove("active");
+      }
+    }
+
+    function setSleepTimer(minutes) {
+      if (sleepInterval) {
+        clearInterval(sleepInterval);
+        sleepInterval = null;
+      }
+      if (!minutes) {
+        sleepRemaining = null;
+        renderSleepBadge();
+        return;
+      }
+      sleepRemaining = minutes * 60;
+      renderSleepBadge();
+      sleepInterval = setInterval(() => {
+        if (sleepRemaining <= 1) {
+          clearInterval(sleepInterval);
+          sleepInterval = null;
+          sleepRemaining = null;
+          renderSleepBadge();
+          stopPlayback();
+        } else {
+          sleepRemaining--;
+          renderSleepBadge();
+        }
+      }, 1000);
+    }
+
+    function renderSleepOptions() {
+      sleepOptions.innerHTML = "";
+      SLEEP_CHOICES.forEach(opt => {
+        const b = document.createElement("button");
+        b.className = "sheet-item";
+        const isOffActive = opt.minutes === null && sleepRemaining === null;
+        b.innerHTML = `<span>${opt.label}</span>${isOffActive ? `<span style="color:var(--primary);font-weight:700;">✓</span>` : ""}`;
+        b.addEventListener("click", () => {
+          setSleepTimer(opt.minutes);
+          sleepModal.classList.remove("open");
+        });
+        sleepOptions.appendChild(b);
+      });
+    }
+
+    sleepBtn.addEventListener("click", () => {
+      renderSleepOptions();
+      sleepModal.classList.add("open");
+    });
+
+    closeSleepBtn.addEventListener("click", () => sleepModal.classList.remove("open"));
+    sleepModal.addEventListener("click", (e) => {
+      if (e.target === sleepModal) sleepModal.classList.remove("open");
+    });
+
+    // Initial render
+    renderHero();
+    renderStations();
+    updateMediaSession();
+  </script>
+</body>
+</html>
