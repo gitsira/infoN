@@ -1,7 +1,7 @@
 {
   "name": "BW Radio",
   "short_name": "radio",
-  "description": "SWR3 & antenne 1 Live Radio",
+  "description": "SWR3 & antenne 1 Live-Radio",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0B0D14",

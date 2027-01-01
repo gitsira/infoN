@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="radio" />
   <meta name="theme-color" content="#0B0D14" />
-  <title>BW Radio — Live Stream</title>
+  <title>BW Radio — Live-Radio</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
   <link rel="icon" type="image/png" href="icon-192.png" />
@@ -703,22 +703,22 @@
     <header class="top-bar">
       <div>
         <div class="brand-eyebrow">BW RADIO</div>
-        <h1 class="brand-title">Live Stream</h1>
+        <h1 class="brand-title">Live-Radio</h1>
       </div>
       <div class="top-actions">
-        <select id="qualitySelect" class="quality-select" aria-label="Stream Quality">
-          <option value="high">High</option>
+        <select id="qualitySelect" class="quality-select" aria-label="Stream-Qualität">
+          <option value="high">Hoch</option>
           <option value="standard" selected>Standard</option>
-          <option value="saver">Data Saver</option>
+          <option value="saver">Datensparmodus</option>
         </select>
-        <button id="sleepBtn" class="pill-btn" aria-label="Sleep Timer">
+        <button id="sleepBtn" class="pill-btn" aria-label="Schlaf-Timer">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           <span id="sleepBadge" style="display:none; font-variant-numeric: tabular-nums;"></span>
         </button>
       </div>
     </header>
 
-    <section class="now-card" aria-label="Now Playing">
+    <section class="now-card" aria-label="Aktuelle Wiedergabe">
       <div class="now-main">
         <div id="heroBadge" class="badge badge-lg">SWR3</div>
         <div class="now-info">
@@ -729,35 +729,35 @@
       </div>
 
       <div id="errorBanner" class="error-banner">
-        <span id="errorText">Stream unavailable.</span>
-        <button id="retryBtn" class="retry-btn">Retry</button>
+        <span id="errorText">Stream nicht verfügbar.</span>
+        <button id="retryBtn" class="retry-btn">Erneut</button>
       </div>
     </section>
 
-    <section class="controls" aria-label="Playback Controls">
-      <button id="prevBtn" class="ctrl-secondary" aria-label="Previous Station">
+    <section class="controls" aria-label="Wiedergabesteuerung">
+      <button id="prevBtn" class="ctrl-secondary" aria-label="Vorheriger Sender">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
       </button>
 
-      <button id="playBtn" class="ctrl-play" aria-label="Play or Stop">
+      <button id="playBtn" class="ctrl-play" aria-label="Abspielen oder Stoppen">
         <svg id="playIcon" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" style="margin-left:3px;"><path d="M8 5v14l11-7z"/></svg>
         <svg id="stopIcon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
         <div id="loadingSpinner" class="spinner" style="display:none;"></div>
       </button>
 
-      <button id="nextBtn" class="ctrl-secondary" aria-label="Next Station">
+      <button id="nextBtn" class="ctrl-secondary" aria-label="Nächster Sender">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
       </button>
     </section>
 
     <section>
-      <button id="openSearchBtn" class="search-trigger" aria-label="Tìm kênh radio">
+      <button id="openSearchBtn" class="search-trigger" aria-label="Radiosender suchen">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <span>Tìm thêm kênh radio (SWR1, bigFM, VOV...)</span>
+        <span>Weitere Radiosender suchen (SWR1, bigFM, Bayern 3...)</span>
       </button>
 
       <div class="section-header">
-        <span class="section-label">STATIONS</span>
+        <span class="section-label">SENDER</span>
         <span id="stationCount" class="section-label" style="letter-spacing:0.5px;">2</span>
       </div>
       <div id="stationList" class="station-list"></div>
@@ -765,28 +765,28 @@
 
     <section class="volume-card" id="volumeCard">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="opacity:0.6;"><path d="M3 9v6h4l5 5V4L7 9H3z"/></svg>
-      <input id="volumeSlider" class="volume-slider" type="range" min="0" max="1" step="0.02" value="1" aria-label="Volume" />
+      <input id="volumeSlider" class="volume-slider" type="range" min="0" max="1" step="0.02" value="1" aria-label="Lautstärke" />
       <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" style="opacity:0.6;"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
     </section>
 
     <div id="installTip" class="install-tip">
-      <span>Mẹo iPhone: bấm <strong>Chia sẻ (Share)</strong> → <strong>Thêm vào MH chính (Add to Home Screen)</strong> để dùng như app native.</span>
-      <button id="dismissTip" aria-label="Close">×</button>
+      <span>iPhone-Tipp: Tippe auf <strong>Teilen</strong> → <strong>Zum Home-Bildschirm</strong>, um die App wie eine native App zu nutzen.</span>
+      <button id="dismissTip" aria-label="Schließen">×</button>
     </div>
   </main>
 
   <!-- Search Modal -->
-  <div id="searchModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Tìm kênh radio">
+  <div id="searchModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Radiosender suchen">
     <div class="sheet" style="height: 82vh;">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
-        <h3 class="sheet-title">Tìm kênh radio</h3>
-        <button id="closeSearchBtn" class="sheet-done">Done</button>
+        <h3 class="sheet-title">Radiosender suchen</h3>
+        <button id="closeSearchBtn" class="sheet-done">Fertig</button>
       </div>
       <div class="search-input-wrap">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="searchInput" class="search-input" type="search" placeholder="Nhập tên đài, quốc gia, thể loại..." autocomplete="off" autocorrect="off" spellcheck="false" />
-        <button id="clearSearchBtn" class="clear-search" aria-label="Clear">×</button>
+        <input id="searchInput" class="search-input" type="search" placeholder="Sender, Land oder Genre eingeben..." autocomplete="off" autocorrect="off" spellcheck="false" />
+        <button id="clearSearchBtn" class="clear-search" aria-label="Leeren">×</button>
       </div>
       <div class="chip-row" id="quickChips">
         <button class="chip" data-query="SWR">SWR</button>
@@ -794,22 +794,22 @@
         <button class="chip" data-query="DASDING">DASDING</button>
         <button class="chip" data-query="Bayern 3">Bayern 3</button>
         <button class="chip" data-query="1LIVE">1LIVE</button>
-        <button class="chip" data-query="VOV">VOV Vietnam</button>
-        <button class="chip" data-query="Lofi">Lofi / Chill</button>
+        <button class="chip" data-query="Antenne Bayern">Antenne Bayern</button>
+        <button class="chip" data-query="Klassik">Klassik</button>
       </div>
       <div id="searchResults" class="sheet-list">
-        <div class="search-status">Nhập tên đài hoặc chọn gợi ý phía trên để tìm trong hơn 40.000 đài radio trực tiếp.</div>
+        <div class="search-status">Gib einen Sendernamen ein oder wähle einen Vorschlag oben, um über 40.000 Live-Radiosender zu durchsuchen.</div>
       </div>
     </div>
   </div>
 
   <!-- Sleep Timer Modal -->
-  <div id="sleepModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Sleep Timer">
+  <div id="sleepModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Schlaf-Timer">
     <div class="sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
-        <h3 class="sheet-title">Sleep Timer</h3>
-        <button id="closeSleepBtn" class="sheet-done">Done</button>
+        <h3 class="sheet-title">Schlaf-Timer</h3>
+        <button id="closeSleepBtn" class="sheet-done">Fertig</button>
       </div>
       <div id="sleepOptions" class="sheet-list"></div>
     </div>
@@ -897,11 +897,11 @@
     ];
 
     const SLEEP_CHOICES = [
-      { label: "Off", minutes: null },
-      { label: "15 Minutes", minutes: 15 },
-      { label: "30 Minutes", minutes: 30 },
-      { label: "45 Minutes", minutes: 45 },
-      { label: "60 Minutes", minutes: 60 }
+      { label: "Aus", minutes: null },
+      { label: "15 Minuten", minutes: 15 },
+      { label: "30 Minuten", minutes: 30 },
+      { label: "45 Minuten", minutes: 45 },
+      { label: "60 Minuten", minutes: 60 }
     ];
 
     const audio = document.getElementById("radioAudio");
@@ -971,7 +971,7 @@
 
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     if (isIOS) {
-      volumeCard.innerHTML = '<div class="ios-volume-note">Điều chỉnh âm lượng bằng nút cứng trên iPhone hoặc Control Center</div>';
+      volumeCard.innerHTML = '<div class="ios-volume-note">Lautstärke über die iPhone-Tasten oder das Kontrollzentrum regeln</div>';
       const isStandalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
       if (!isStandalone && !localStorage.getItem("radio_tip_dismissed")) {
         installTip.classList.add("visible");
@@ -1034,7 +1034,7 @@
       renderBadgeContent(heroBadge, currentStation);
       heroName.textContent = currentStation.name;
       heroFreq.textContent = [currentStation.frequency, currentStation.region].filter(Boolean).join(" • ");
-      heroTitle.textContent = currentStation.subtitle || "Live Radio";
+      heroTitle.textContent = currentStation.subtitle || "Live-Radio";
 
       playIcon.style.display = playbackState === "stopped" || playbackState === "failed" ? "block" : "none";
       stopIcon.style.display = playbackState === "playing" ? "block" : "none";
@@ -1076,7 +1076,7 @@
             <span class="row-name">${escapeHtml(st.name)}</span>
             ${st.frequency ? `<span class="row-freq-pill">${escapeHtml(st.frequency)}</span>` : ""}
           </div>
-          <div class="row-sub">${escapeHtml(st.subtitle || st.region || "Live Radio")}</div>
+          <div class="row-sub">${escapeHtml(st.subtitle || st.region || "Live-Radio")}</div>
         `;
 
         const actions = document.createElement("div");
@@ -1085,7 +1085,7 @@
         if (!st.isDefault) {
           const removeBtn = document.createElement("button");
           removeBtn.className = "icon-action";
-          removeBtn.title = "Xóa khỏi danh sách";
+          removeBtn.title = "Aus Liste entfernen";
           removeBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
           removeBtn.addEventListener("click", (e) => {
             e.stopPropagation();
@@ -1134,7 +1134,7 @@
       if (!("mediaSession" in navigator)) return;
       navigator.mediaSession.metadata = new MediaMetadata({
         title: currentStation.name,
-        artist: currentStation.subtitle || "Live Radio",
+        artist: currentStation.subtitle || "Live-Radio",
         album: [currentStation.frequency, currentStation.region].filter(Boolean).join(" • "),
         artwork: [
           { src: currentStation.favicon || "icon-192.png", sizes: "192x192", type: "image/png" },
@@ -1163,7 +1163,7 @@
       if (candidateIndex >= candidateURLs.length) {
         stopAudioElement();
         playbackState = "failed";
-        errorText.textContent = `Không thể kết nối ${currentStation.name}. Thử bấm Retry.`;
+        errorText.textContent = `Verbindung zu ${currentStation.name} fehlgeschlagen. Tippe auf Erneut.`;
         renderHero();
         renderStations();
         updateMediaSession();
@@ -1263,11 +1263,11 @@
       const trimmed = query.trim();
       if (!trimmed) {
         lastSearchResults = [];
-        searchResultsEl.innerHTML = `<div class="search-status">Nhập tên đài hoặc chọn gợi ý phía trên để tìm trong hơn 40.000 đài radio trực tiếp.</div>`;
+        searchResultsEl.innerHTML = `<div class="search-status">Gib einen Sendernamen ein oder wähle einen Vorschlag oben, um über 40.000 Live-Radiosender zu durchsuchen.</div>`;
         return;
       }
 
-      searchResultsEl.innerHTML = `<div class="search-status">Đang tìm "${escapeHtml(trimmed)}"...</div>`;
+      searchResultsEl.innerHTML = `<div class="search-status">Suche nach „${escapeHtml(trimmed)}“...</div>`;
 
       let data = null;
       const encoded = encodeURIComponent(trimmed);
@@ -1282,7 +1282,7 @@
       }
 
       if (!data) {
-        searchResultsEl.innerHTML = `<div class="search-status">Không kết nối được máy chủ tìm kiếm. Kiểm tra mạng và thử lại.</div>`;
+        searchResultsEl.innerHTML = `<div class="search-status">Suchserver nicht erreichbar. Bitte Internetverbindung prüfen.</div>`;
         return;
       }
 
@@ -1303,8 +1303,8 @@
             id: `rb_${item.stationuuid}`,
             name: (item.name || "Radio").trim(),
             shortBadge: makeBadgeText(item.name || "FM"),
-            subtitle: tags || item.country || "Internet Radio",
-            frequency: bitrate || country || "LIVE",
+            subtitle: tags || item.country || "Internetradio",
+            frequency: bitrate || country || "Webradio",
             region: item.country || "",
             favicon: item.favicon && item.favicon.startsWith("https://") ? item.favicon : "",
             primary: c1,
@@ -1320,7 +1320,7 @@
 
     function renderSearchResults(items) {
       if (!items.length) {
-        searchResultsEl.innerHTML = `<div class="search-status">Không tìm thấy đài nào phù hợp. Thử từ khóa ngắn hơn (ví dụ: SWR1, bigFM, VOV, Pop).</div>`;
+        searchResultsEl.innerHTML = `<div class="search-status">Keine passenden Sender gefunden. Versuche einen kürzeren Suchbegriff (z. B. SWR1, bigFM, Pop).</div>`;
         return;
       }
 
@@ -1356,7 +1356,7 @@
 
         const saveBtn = document.createElement("button");
         saveBtn.className = "icon-action" + (isSaved ? " saved" : "");
-        saveBtn.title = isSaved ? "Đã lưu" : "Lưu vào danh sách";
+        saveBtn.title = isSaved ? "Gespeichert" : "Zur Liste hinzufügen";
         saveBtn.innerHTML = isSaved
           ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`
           : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
